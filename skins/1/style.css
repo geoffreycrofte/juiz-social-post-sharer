@@ -377,3 +377,8 @@ Version: Styles v1
 		visibility: hidden;
 	}
 }
+
+/* Networks giving their own color (core networks since 2.4.0, custom networks): --jsps-custom-color */
+.juiz_sps_links .juiz_sps_item[style*="--jsps-custom-color"] .juiz_sps_button {
+	color: var(--jsps-custom-color);
+}

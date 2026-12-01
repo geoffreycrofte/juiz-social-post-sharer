@@ -207,6 +207,10 @@ Find my plugins at <a href="http://profiles.wordpress.org/creativejuiz/">http://
 ## Changelog
 
 ### 2.4.0
+* **Icons and colors for the networks added in 2.3.6**: Bluesky, Mastodon, Telegram, Gmail, Flipboard, Wykop and Hatena no longer show an empty icon. SVG icons (`fill="currentColor"`, from Simple Icons, CC0) and brand colors adjusted to a 4.5:1 contrast ratio (WCAG AA), in all the skins.
+ * Skins 1, 2 and 6 now also use the color given by custom networks (`color` / `hcolor`), like skins 5, 7 and 8 already did.
+ * The icon, colors and name of a network now always come from the plugin code: saving the settings no longer freezes them (only the visibility is stored).
+ * "Haneta" is renamed "Hatena" (Hatena Bookmark), and its link now uses HTTPS.
 * **New option: load CSS & JS only where buttons are displayed** (Settings › Advanced settings)
  * Default for new installs. Existing sites keep loading them on every page until they switch.
  * Detected: automatic display, shortcodes and blocks in the displayed posts, WP Job Manager listings. Buttons printed by a theme template (`juiz_sps()`) still work, their CSS is then loaded in the footer: use the new `jsps_load_assets` filter to load it in the head on those templates.

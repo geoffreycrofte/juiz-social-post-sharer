@@ -444,7 +444,7 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 					break;
 				
 				case 'haneta' :
-					$api_link = 'http://b.hatena.ne.jp/bookmarklet?url=' . urlencode( $url ) . '&btitle=' . $text;
+					$api_link = 'https://b.hatena.ne.jp/bookmarklet?url=' . urlencode( $url ) . '&btitle=' . $text;
 					break;
 
 				case 'facebook' :

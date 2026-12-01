@@ -451,3 +451,9 @@ Version: Styles v6 (Design and CSS by Fandia - http://fandia.w.pw)
 		visibility: hidden;
 	}
 }
+
+/* Networks giving their own color (core networks since 2.4.0, custom networks): --jsps-custom-color */
+.juiz_sps_links .juiz_sps_item[style*="--jsps-custom-color"] .juiz_sps_button:hover,
+.juiz_sps_links .juiz_sps_item[style*="--jsps-custom-color"] .juiz_sps_button:focus {
+	background-color: var(--jsps-custom-color);
+}
