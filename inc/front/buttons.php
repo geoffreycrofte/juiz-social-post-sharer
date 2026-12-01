@@ -72,7 +72,11 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 		$text    = wp_strip_all_tags( esc_attr( rawurlencode( $post->post_title ) ) );
 		$excerpt = rawurlencode( wp_strip_all_tags( $post->post_excerpt ) );
 		$excerpt = empty( $excerpt ) ? rawurlencode( jsps_get_excerpt( $post ) . '…' ) : $excerpt;
-		
+
+		// Never leak the content of a password protected post into share links.
+		$is_protected = post_password_required( $post );
+		$excerpt      = $is_protected ? '' : $excerpt;
+
 		$image = has_post_thumbnail( $post->ID ) ? wp_get_attachment_image_src( get_post_thumbnail_id( $post->ID ), 'single-post-thumbnail' ) : '';
 
 		/**
@@ -275,7 +279,7 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 
 		// Starting markup.
 		$juiz_sps_content = $before_the_sps_content;
-		$juiz_sps_content .= "\n" . '<' . $div . ' class="juiz_sps_links ' . esc_attr( $container_classes ) . ' juiz_sps_displayed_' . $juiz_sps_display_where . '" data-post-id="' . $post -> ID . '">';
+		$juiz_sps_content .= "\n" . '<' . $div . ' class="juiz_sps_links ' . esc_attr( $container_classes ) . ' juiz_sps_displayed_' . esc_attr( $juiz_sps_display_where ) . '" data-post-id="' . (int) $post->ID . '">';
 		$juiz_sps_content .= $hide_intro_phrase ? '' : "\n" . '<' . $p . ' class="screen-reader-text juiz_sps_maybe_hidden_text">' . $share_the_post_sentence . ' "' . wp_strip_all_tags( get_the_title() ) . '"</' . $p . '>' . "\n";
 		$juiz_sps_content .= $before_the_list;
 		$juiz_sps_content .= "\n\t" . '<' . $ul . ' class="juiz_sps_links_list' . esc_attr( $juiz_sps_hidden_name_class ) . esc_attr( $juiz_sps_compact_name_class ) . '" onclick="void(0);">';
@@ -304,6 +308,9 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 		// Get displayable (not necessarily displayed) Buttons
 		$sorted_networks = jsps_get_displayable_networks( $juiz_sps_networks, $order );
 
+		// Base URL, so a per-network filter below doesn't leak into the next networks.
+		$base_url = $url;
+
 		// Each links (come from options or manual array)
 		foreach( $sorted_networks as $k => $v ) {
 			
@@ -331,7 +338,7 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 		 	 * @return {string} The URL to be shared on the specific network. You don't need to sanitize or urlencode it, the after that.
 		 	 *
 			 */
-			$url = apply_filters( 'juiz_sps_the_shared_permalink_for_' . $k, $url, $is_current_page_url, $url_to_share );
+			$url = apply_filters( 'juiz_sps_the_shared_permalink_for_' . $k, $base_url, $is_current_page_url, $url_to_share );
 
 			$nw_name  = isset( $v['name'] ) ? $v['name'] : $k;
 
@@ -448,7 +455,7 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 					break;
 
 				case 'telegram':
-					$api_link = 'https://telegram.me/share/url?url=' . urlencode( '"' ) . '&text=' . $text;
+					$api_link = 'https://telegram.me/share/url?url=' . urlencode( $url ) . '&text=' . $text;
 					break;
 
 				/*case 'pocket':
@@ -469,7 +476,7 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 
 				case 'weibo':
 					// title tips by Aili (thank you ;p)
-					$simplecontent = $text . esc_attr( urlencode( " : " . mb_substr( strip_tags( $post->post_content ), 0, 90, 'utf-8') ) );
+					$simplecontent = $is_protected ? $text : $text . esc_attr( urlencode( " : " . mb_substr( strip_tags( $post->post_content ), 0, 90, 'utf-8') ) );
 					$api_link = 'http://service.weibo.com/share/share.php?title=' . $simplecontent . '&amp;url=' . urlencode( $url );
 					break;
 
@@ -506,7 +513,14 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 					$button = 'button';
 					$api_text = apply_filters( 'juiz_sps_share_text_for_' . $k, __( 'Share on your favorite apps', 'juiz-social-post-sharer') );
 					$more_item_attr = 'style="display:none;"';
-					
+
+					// JSON-encoded JS strings: safe inside <script>, no HTML entities shown to users.
+					$share_api_plain = html_entity_decode( wp_strip_all_tags( $post->post_title ), ENT_QUOTES, get_bloginfo( 'charset' ) );
+					$share_api_desc  = $is_protected ? '' : html_entity_decode( jsps_get_excerpt( $post ), ENT_QUOTES, get_bloginfo( 'charset' ) );
+					$share_api_flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
+					$share_api_title = wp_json_encode( $share_api_plain, $share_api_flags );
+					$share_api_text  = wp_json_encode( $share_api_plain . ( '' !== $share_api_desc ? ' - ' . $share_api_desc : '' ), $share_api_flags );
+
 					$code_before_end_li = '<script id="nobs-share-buttons-share-api">
 					window.addEventListener("DOMContentLoaded", function(){
 						if ( navigator.share ) {
@@ -524,13 +538,13 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 								el.addEventListener("click", async () => {
 									try {
 										await navigator.share({
-											title: "' . esc_js ( esc_attr( $post->post_title ) ) . '",
-											text: "' . esc_js( esc_attr( $post->post_title ) ) . ' - ' . esc_js( esc_attr( jsps_get_excerpt( $post ) ) ) . '",
+											title: ' . $share_api_title . ',
+											text: ' . $share_api_text . ',
 											url: shareurl,
 										});
 										console.info("Nobs: Successful share");
 									} catch(err) {
-										console.warn("Nobs: Error sharing", error);
+										console.warn("Nobs: Error sharing", err);
 									}
 								});
 							});
@@ -722,7 +736,7 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 
 		// no data-* attribute if user markup is not HTML5 :/
 		// TODO: 2025 note, maybe replace that one day :D
-		$hidden_info = '<input type="hidden" class="juiz_sps_info_plugin_url" value="' . JUIZ_SPS_PLUGIN_URL . '" /><input type="hidden" class="juiz_sps_info_permalink" value="' . get_permalink( $post -> ID ) . '" /><input type="hidden" class="juiz_sps_info_post_id" value="' . $post -> ID . '" />';
+		$hidden_info = '<input type="hidden" class="juiz_sps_info_plugin_url" value="' . esc_url( JUIZ_SPS_PLUGIN_URL ) . '" /><input type="hidden" class="juiz_sps_info_permalink" value="' . esc_url( get_permalink( $post->ID ) ) . '" /><input type="hidden" class="juiz_sps_info_post_id" value="' . (int) $post->ID . '" />';
 
 		$juiz_sps_content .= $after_last_i;
 

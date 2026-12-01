@@ -44,7 +44,7 @@ function nobs_share_buttons_block_callback( $attributes ) {
     $buttons = '';
     $juiz_sps_options  = jsps_get_option();
     $juiz_sps_networks = $juiz_sps_options['juiz_sps_networks'];
-    $order = ! empty( $networks ) ? $networks : $juiz_sps_options['juiz_sps_order'];
+    $order = $juiz_sps_options['juiz_sps_order'];
     $sorted_networks = jsps_get_displayable_networks( $juiz_sps_networks, $order );
 
     foreach( $sorted_networks as $k => $v ) {

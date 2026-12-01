@@ -123,8 +123,26 @@ function juiz_sps_sanitize( $options ) {
 
 		$newoptions['juiz_sps_networks'] = $all_networks;
 
+	} elseif ( isset( $options['juiz_sps_networks'] ) && is_array( $options['juiz_sps_networks'] ) ) {
+		// Full network array (AJAX order save, or re-save of stored options).
+		// Rebuild it from the registered networks: only the visibility is user data,
+		// everything else (name, icon, api_url…) comes from code, never from the request.
+		$all_networks = jsps_get_all_registered_networks();
+
+		foreach ( $all_networks as $k => $v ) {
+			$sent = isset( $options['juiz_sps_networks'][ $k ] ) && is_array( $options['juiz_sps_networks'][ $k ] ) ? $options['juiz_sps_networks'][ $k ] : array();
+
+			if ( isset( $sent['visible'] ) ) {
+				$all_networks[ $k ]['visible'] = (int) $sent['visible'] === 1 ? 1 : 0;
+			} elseif ( isset( $sent[0] ) ) {
+				// Old format (< 2.0.0): array( visible, name ).
+				$all_networks[ $k ]['visible'] = (int) $sent[0] === 1 ? 1 : 0;
+			}
+		}
+
+		$newoptions['juiz_sps_networks'] = $all_networks;
 	} else {
-		$newoptions['juiz_sps_networks'] = isset( $options['juiz_sps_networks'] ) ? $options['juiz_sps_networks'] : jsps_get_old_network_array();
+		$newoptions['juiz_sps_networks'] = jsps_get_old_network_array();
 	}
 
 	$newoptions['juiz_sps_style'] = isset( $options['juiz_sps_style'] ) ? esc_attr( $options['juiz_sps_style'] ) : 8;
@@ -139,8 +157,13 @@ function juiz_sps_sanitize( $options ) {
 	$newoptions['juiz_sps_mail_subject'] = isset( $options['juiz_sps_mail_subject'] ) ?sanitize_text_field( $options['juiz_sps_mail_subject'] ) : '';
 	$newoptions['juiz_sps_mail_body'] = isset( $options['juiz_sps_mail_body'] ) ?sanitize_text_field( $options['juiz_sps_mail_body'] ) : '';
 
-	if ( isset( $options['juiz_sps_display_in_types'] ) && is_array( $options['juiz_sps_display_in_types'] ) && count( $options['juiz_sps_display_in_types'] ) > 0 ) {
-		$newoptions['juiz_sps_display_in_types'] = $options['juiz_sps_display_in_types'];
+	// Keep only existing post types (and the "all lists" pseudo type).
+	$display_in_types = isset( $options['juiz_sps_display_in_types'] ) && is_array( $options['juiz_sps_display_in_types'] )
+		? array_values( array_intersect( array_filter( $options['juiz_sps_display_in_types'], 'is_string' ), array_merge( array_values( get_post_types() ), array( 'all_lists' ) ) ) )
+		: array();
+
+	if ( count( $display_in_types ) > 0 ) {
+		$newoptions['juiz_sps_display_in_types'] = $display_in_types;
 	} else {
 		wp_redirect( admin_url( 'options-general.php?page=' . JUIZ_SPS_SLUG . '&message=1337' ) );
 		exit;
@@ -157,7 +180,7 @@ function juiz_sps_sanitize( $options ) {
 	// new options (2.0.0)
 	$newoptions['juiz_sps_css_files'] = isset( $options['juiz_sps_css_files'] ) && in_array( $options['juiz_sps_css_files'], array( 'both', 'nope', 'buttons', 'modal' ) ) ? $options['juiz_sps_css_files'] : 'nope';
 
-	$newoptions['juiz_sps_order'] = isset( $options['juiz_sps_order'] ) && is_array( $options['juiz_sps_order'] ) ? $options['juiz_sps_order'] : array();
+	$newoptions['juiz_sps_order'] = isset( $options['juiz_sps_order'] ) ? juiz_sps_sanitize_network_order( $options['juiz_sps_order'] ) : array();
 
 	$newoptions['juiz_sps_version'] = JUIZ_SPS_VERSION;
 	
@@ -180,7 +203,12 @@ function juiz_sps_setting_radio_style_choice() {
 	/**
 	 * Some clean up in this first form element. (TODO: could be done somewhere else)
 	 */
-	if ( isset( $_GET['action'] ) && $_GET['action'] === 'reset-options' ) {
+	// Needs a nonce (CSRF): add &_wpnonce=<wp_create_nonce('jsps-reset-options')> to the URL.
+	if (
+		isset( $_GET['action'], $_GET['_wpnonce'] ) && $_GET['action'] === 'reset-options'
+		&& current_user_can( 'manage_options' )
+		&& wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'jsps-reset-options' )
+	) {
 		jsps_delete_plugin_options();
 	}
 
@@ -813,7 +841,7 @@ if ( ! function_exists( 'juiz_sps_settings_page' ) ) {
 			</div>
 
 			<div class="jsps-main-body">
-				<?php if ( isset( $_GET['message'] ) && $_GET['message'] = '1337' ) { ?>
+				<?php if ( isset( $_GET['message'] ) && $_GET['message'] === '1337' ) { ?>
 				<div class="error settings-error">
 					<p>
 						<strong><?php echo sprintf( __( 'You must chose at least one %stype of content%s.', 'juiz-social-post-sharer' ), '<a href="#post">', '</a>' ); ?></strong><br>

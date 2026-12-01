@@ -67,6 +67,8 @@ if ( ! function_exists( 'sc_4_jsps' ) ) {
 	 	 * 
 	 	 * @return {string}          Return the filtered HTML content.
 		 */
+		$jsps_sc_output = apply_filters( 'juiz_sps_shortcode', $jsps_sc_output, $atts );
+
 		return apply_filters_deprecated( 'juiz_sps_should_display_shortcode', array( $jsps_sc_output, $atts ), '2.0.0', 'juiz_sps_shortcode' );
 	}
 

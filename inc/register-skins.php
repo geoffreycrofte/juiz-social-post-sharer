@@ -106,7 +106,8 @@ function jsps_register_current_template_skins( $custom_skins ) {
 
 	// In case the theme directory doesn't exist.
 	if ( ! file_exists( get_template_directory() ) ) {
-		return $skins;
+		// Keep skins registered by others on this filter.
+		return $custom_skins;
 	}
 
 	$dir = new DirectoryIterator( get_template_directory() );

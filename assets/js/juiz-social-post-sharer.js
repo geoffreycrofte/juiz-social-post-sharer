@@ -2,7 +2,7 @@
  * Plugin Name: Nobs • Share Buttons
  * Plugin URI: https://sharebuttons.social
  * Author: Geoffrey Crofte
- * Updated: 2.3.6 - No jQuery needed anymore.
+ * Updated: 2.3.8 - Keyboard support for all buttons, per-post counters on archives.
  */
 ;
 document.addEventListener("DOMContentLoaded", function(event) {
@@ -69,7 +69,7 @@ document.addEventListener("DOMContentLoaded", function(event) {
         // Reach each occurrence of a bar of buttons.
         nobs.forEach(function(btnbar) {
             let nobs_items =  btnbar.querySelectorAll('.juiz_sps_item');
-            let post_id = document.querySelector('.juiz_sps_links').getAttribute('data-post-id');
+            let post_id = ( btnbar.closest('.juiz_sps_links') || document.querySelector('.juiz_sps_links') ).getAttribute('data-post-id');
             let nobs_item_class = '';
             let nobs_total_count = 0;
 
@@ -167,8 +167,9 @@ document.addEventListener("DOMContentLoaded", function(event) {
         buttons.forEach(function(button) {
             button.addEventListener('click', function(e) {
                 // Avoid programmatic click duplicate the count.
+                // isTrusted (not clientX === 0): keyboard activation (Enter/Space) must work too.
                 let _event = e;
-                if ( e.clientX === 0 ) {
+                if ( ! e.isTrusted ) {
                     return;
                 }
 
@@ -176,7 +177,7 @@ document.addEventListener("DOMContentLoaded", function(event) {
                 e.preventDefault();
                 let _this = this;
                 let network = _this.getAttribute('data-nobs-key');
-                let post_id  = document.querySelector('.juiz_sps_links').getAttribute('data-post-id');
+                let post_id  = ( _this.closest('.juiz_sps_links') || document.querySelector('.juiz_sps_links') ).getAttribute('data-post-id');
 
                 let to_send = {
                     'action': 'jsps-click-count',
@@ -544,7 +545,7 @@ document.addEventListener("DOMContentLoaded", function(event) {
                 modal.setAttribute('aria-hidden', 'true');
                 modal.classList.remove('jsps-modal-show');
                 focusedEl.focus();
-                temp = setInterval(function() {
+                setTimeout(function() {
                     modal.remove();
                 }, 400);
                 return false;
@@ -616,8 +617,8 @@ document.addEventListener("DOMContentLoaded", function(event) {
                 window.external.AddFavorite(bookmarkURL, bookmarkTitle);
             } else {
                 // Other browsers (mostly all of them since 2019)
-                command = (/Mac/i.test(navigator.userAgent) ? 'Cmd' : 'Ctrl') + '+D';
-                message = e.target.getAttribute('data-alert') || e.target.closest('a, button').getAttribute('data-alert');
+                let command = (/Mac/i.test(navigator.userAgent) ? 'Cmd' : 'Ctrl') + '+D';
+                let message = e.target.getAttribute('data-alert') || e.target.closest('a, button').getAttribute('data-alert');
                 message = message.replace(/%s/, command);
                 alert( message );
                 return false;

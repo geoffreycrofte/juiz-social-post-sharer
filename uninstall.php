@@ -10,6 +10,13 @@ delete_option( 'juiz_SPS_settings' );
 delete_site_option( 'juiz_SPS_settings' );
 
 /**
+ * Cleans cached data (transients).
+ */
+delete_transient( 'juiz-social-post-sharer-skin-shop-markup' );
+delete_transient( 'juiz-social-post-sharer-skin-shop-markup-v2' );
+delete_transient( 'juiz-social-post-sharer-changelog' );
+
+/**
  * Cleans user options.
  */
 $users = get_users(array(

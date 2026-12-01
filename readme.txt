@@ -5,7 +5,7 @@ Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=P39NJ
 Tags: social, buttons, share, sharing, network
 Requires at least: 4.6
 Tested up to: 6.9.1
-Stable tag: 2.3.7
+Stable tag: 2.3.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -189,6 +189,35 @@ Find my plugins at <a href="http://profiles.wordpress.org/creativejuiz/">http://
 
 
 == Changelog ==
+
+= 2.3.8 =
+**Security release. Please update.**
+
+* **Security fix (VC-CVD-02155):** Mail header injection in the "Share by email" feature. An unauthenticated visitor could inject `Bcc`, `Cc`, `From` or `Reply-To` headers through the sender name field of the `jsps-email-friend` AJAX endpoint, and use the website to send messages to arbitrary recipients. Reported through VulnCheck's coordinated vulnerability disclosure program, thank you!
+ * Mail headers are now built from fixed header names only, and the sender name is stripped of any header or address delimiter.
+ * Emails are sent from the website's own address: the visitor's address is used as `Reply-To` (no more sender spoofing) and is shown in the message.
+ * Maximum 5 recipients per email (filter `jsps_email_max_recipients`), and maximum 10 emails per hour per visitor (filters `jsps_email_rate_limit` and `jsps_email_rate_limit_window`).
+ * Only published, public and non password protected posts can be shared by email (draft and private post titles could be sent before).
+* **Security hardening** (found during an internal audit following the report above)
+ * Share counters: only registered networks and public posts can be counted. Prevents anyone from adding arbitrary data to the posts' meta.
+ * Password protected posts no longer leak their excerpt or content in share links (Weibo, Diigo, Evernote, Share API, custom networks).
+ * Settings: the networks list is rebuilt from the registered networks when saved. Custom network icons given as URL are only read from `http(s)` URLs or from `.svg` files inside `wp-content`, are cleaned from scripts, and are now cached instead of being downloaded on every page view.
+ * Skin shop (admin): data received from the API is now escaped.
+ * Admin AJAX actions now check the user's capabilities and are no longer reachable by logged-out visitors.
+ * The hidden "reset options" action now requires a nonce (CSRF protection).
+ * The URL shared with the "current page" option no longer trusts the `Host` header sent by the browser (cache poisoning).
+ * Removes an unused, unfinished share counts recovery handler.
+* **Bug fixes**
+ * The "Hide sharing buttons" setting of a post is no longer reset by Quick Edit, Bulk Edit, scheduled publishing or the REST API.
+ * The first share of a post could display "NaN" as counter (and a PHP warning).
+ * Print, Bookmark and Email buttons now work with the keyboard. (accessibility)
+ * On archive pages, each buttons bar now counts and displays the counters of its own post.
+ * Telegram button now shares the URL of the post.
+ * A URL filtered for one network (e.g. UTM parameters) no longer leaks into the next networks.
+ * Share API: title with special characters no longer shows HTML entities, and cancelling a share no longer triggers a JS error.
+ * The documented `juiz_sps_shortcode` filter is now applied.
+ * Email addresses containing the letter "n" were wrongly split when sharing by email.
+ * Various PHP 8 warnings fixed.
 
 = 2.3.6 =
 * Improves keyboard navigation in the e-mail modal. (accessibility)
@@ -517,6 +546,9 @@ Find my plugins at <a href="http://profiles.wordpress.org/creativejuiz/">http://
 
 
 == Upgrade Notice ==
+
+= 2.3.8 =
+Security release: fixes a mail header injection in the "Share by email" feature (VC-CVD-02155) and hardens several other endpoints. Update recommended.
 
 Version 2.0.0 includes a lot of major changes, like a complete reworked code base, but also some changes in CSS (the style of your buttons). It should improve a lot, but check the result on your website especially if you tweaked styles.
 You can help yourself by reading the <a href="https://sharebuttons.social/doc/">new documentation</a>.

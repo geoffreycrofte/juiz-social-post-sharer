@@ -12,108 +12,242 @@
 add_action( 'wp_ajax_jsps-email-friend', 'jsps_ajax_email_friend' );
 add_action( 'wp_ajax_nopriv_jsps-email-friend', 'jsps_ajax_email_friend' );
 
+/**
+ * Read a scalar query string parameter, unslashed. Arrays (`?x[]=`) are
+ * rejected so sanitizers never receive one (fatal error on PHP 8).
+ *
+ * @param  string $key The $_GET key.
+ * @return string      The raw, unslashed value, or ''.
+ *
+ * @since  2.3.8
+ */
+function jsps_get_query_string( $key ) {
+	return isset( $_GET[ $key ] ) && is_scalar( $_GET[ $key ] ) ? (string) wp_unslash( $_GET[ $key ] ) : '';
+}
+
+/**
+ * Whether a post can be shared or counted: published, publicly viewable,
+ * and not password protected. Prevents leaking private/draft titles and links.
+ *
+ * @param  WP_Post|null $post The post.
+ * @return bool
+ *
+ * @since  2.3.8
+ */
+function jsps_is_shareable_post( $post ) {
+	return $post instanceof WP_Post
+		&& 'publish' === $post->post_status
+		&& empty( $post->post_password )
+		&& is_post_type_viewable( $post->post_type );
+}
+
+/**
+ * Clean the sender's display name so it can never alter a mail header:
+ * no control characters, no header/address delimiters, bounded length.
+ *
+ * @param  string $name Raw (unslashed) name.
+ * @return string
+ *
+ * @since  2.3.8
+ */
+function jsps_email_sanitize_name( $name ) {
+	$name = sanitize_text_field( (string) $name );
+	$name = preg_replace( '/[\x00-\x1F\x7F:<>"\\\\(),;@]/u', '', $name );
+
+	return trim( mb_substr( $name, 0, 80 ) );
+}
+
+/**
+ * Parse the recipient list. Every entry must be a valid email address,
+ * duplicates are removed and the count is capped.
+ *
+ * @param  string|array $raw Raw (unslashed) recipients.
+ * @return array|WP_Error    List of addresses, or an error.
+ *
+ * @since  2.3.8
+ */
+function jsps_email_parse_recipients( $raw ) {
+	if ( is_array( $raw ) ) {
+		$raw = implode( ',', array_filter( $raw, 'is_scalar' ) );
+	}
+
+	$items      = preg_split( '/[\s,;]+/', (string) $raw, -1, PREG_SPLIT_NO_EMPTY );
+	$recipients = array();
+
+	foreach ( $items as $item ) {
+		if ( ! is_email( $item ) ) {
+			return new WP_Error( 4, esc_html__( 'The recipient email address is invalid.', 'juiz-social-post-sharer' ) );
+		}
+		$recipients[ strtolower( $item ) ] = $item;
+	}
+
+	if ( empty( $recipients ) ) {
+		return new WP_Error( 6, esc_html__( 'No recipient email address.', 'juiz-social-post-sharer' ) );
+	}
+
+	/**
+	 * Maximum number of recipients for one "email to a friend" request.
+	 *
+	 * @hook jsps_email_max_recipients
+	 *
+	 * @since  2.3.8 First version
+	 * @param  {int}  $max=5 Maximum number of recipients.
+	 * @return {int} The maximum number of recipients.
+	 */
+	$max = max( 1, (int) apply_filters( 'jsps_email_max_recipients', 5 ) );
+
+	if ( count( $recipients ) > $max ) {
+		return new WP_Error(
+			7,
+			esc_html( sprintf(
+				/* translators: %d: maximum number of recipients */
+				_n( 'You can send this article to %d recipient at most.', 'You can send this article to %d recipients at most.', $max, 'juiz-social-post-sharer' ),
+				$max
+			) )
+		);
+	}
+
+	return array_values( $recipients );
+}
+
+/**
+ * Per-IP rate limit on the number of emails sent, counted per recipient.
+ * Reserves the quota when allowed.
+ *
+ * @param  int  $nb_emails Number of emails this request would send.
+ * @return bool True if the request must be refused.
+ *
+ * @since  2.3.8
+ */
+function jsps_email_is_rate_limited( $nb_emails ) {
+	/**
+	 * Maximum number of emails one visitor (IP address) can send per window.
+	 *
+	 * @hook jsps_email_rate_limit
+	 *
+	 * @since  2.3.8 First version
+	 * @param  {int}  $limit=10 Number of emails (recipients) allowed per window. 0 disables the limit.
+	 * @return {int} The limit.
+	 */
+	$limit = (int) apply_filters( 'jsps_email_rate_limit', 10 );
+
+	if ( $limit <= 0 ) {
+		return false;
+	}
+
+	/**
+	 * Duration of the rate limit window, in seconds.
+	 *
+	 * @hook jsps_email_rate_limit_window
+	 *
+	 * @since  2.3.8 First version
+	 * @param  {int}  $window=HOUR_IN_SECONDS Window duration in seconds.
+	 * @return {int} The window duration.
+	 */
+	$window = max( 60, (int) apply_filters( 'jsps_email_rate_limit_window', HOUR_IN_SECONDS ) );
+
+	// REMOTE_ADDR only: forwarded headers are client controlled.
+	$ip   = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+	$key  = 'jsps_mail_rl_' . md5( $ip . wp_salt( 'nonce' ) );
+	$sent = (int) get_transient( $key );
+
+	if ( $sent + $nb_emails > $limit ) {
+		return true;
+	}
+
+	set_transient( $key, $sent + $nb_emails, $window );
+
+	return false;
+}
+
 function jsps_ajax_email_friend() {
 
-	if ( isset( $_GET['jsps-email-friend-nonce'] ) && wp_verify_nonce( $_GET['jsps-email-friend-nonce'], 'jsps-email-friend' ) ) {
-		$post = '';
-
-		if ( isset( $_GET['id'] ) && $post = get_post( $_GET['id'] ) ) {
-			
-			if ( ! is_email( $_GET['email'] ) ) {
-				wp_send_json_error( array( 3 , esc_html__( 'Your email address is invalid.', 'juiz-social-post-sharer' ) ) );
-			}
-
-			if ( ! isset( $_GET['friend'] ) ) {
-				wp_send_json_error( array( 6, esc_html__( 'No recipient email address.', 'juiz-social-post-sharer' ) ) );
-			}
-
-			// check is multiple recipients
-			$recipients = false;
-			$nb_recipients = 0;
-			$to = '';
-
-			// if this parameter is sent has array (shouldn't exist)
-			if ( is_array( $_GET['friend'] ) ) {
-				$newrecips = array();
-
-				foreach ( $_GET['friend'] as $recip ) {
-					$newrecips[] = sanitize_email( $recip );
-					$to = $nb_recipients === 0 ? sanitize_email( $recip ) : $to;
-					$nb_recipients++;
-				}
-
-				$recipients = implode( ', ', $newrecips );
-			} else {
-				// else if we have values separated with a comma or else
-				if ( preg_match( '#([,;/n])#', $_GET['friend'], $matches ) ) {
-					$recipients = explode( $matches[0], $_GET['friend'] );
-					$newrecips = array();
-
-					foreach ( $recipients as $recip ) {
-						$newrecips[] = sanitize_email( $recip );
-						$to = $nb_recipients === 0 ? sanitize_email( $recip ) : $to;
-						$nb_recipients++;
-					}
-
-					$recipients = implode( ', ', $newrecips );
-				}
-				// if it's a single value
-				else if ( is_email( $_GET['friend'] ) ) {
-					$recipients = $to = array( sanitize_email( $_GET['friend'] ) );
-				}
-				// if it doesn't look like an email
-				else {
-					wp_send_json_error( array( 4, esc_html__( 'The recipient email address is invalid.', 'juiz-social-post-sharer' ) ) );
-				}
-			}
-
-			if ( $recipients === false ) {
-				wp_send_json_error( array( 4, esc_html__( 'The recipient email address is invalid.', 'juiz-social-post-sharer' ) ) );
-			}
-
-			// Prepare the messahe and title.
-			$opts       = jsps_get_option();
-			$opts_title = jsps_render_mail_content( $opts['juiz_sps_mail_subject'], $post );
-			$opts_msg   = jsps_render_mail_content( $opts['juiz_sps_mail_body'], $post );
-			$permalink  = get_permalink( $post -> ID );
-
-			// Set the contents to be sent.
-			$title     = esc_html( $opts_title );
-			$message   = ( ! empty( $_GET['message'] ) ? esc_html( $_GET['message'] ) . "\n\n" . $permalink : $opts_msg );
-			$from      = isset( $_GET['name'] ) && ! empty( $_GET['name'] ) ? sanitize_text_field( $_GET['name'] ) . ' <' . sanitize_email( $_GET['email'] ) . '>' : sanitize_email( $_GET['email'] );
-			$headers   = array(
-				'From'     => $from,
-				'Reply-to' => $from,
-			);
-
-			if ( $recipients !== false && $nb_recipients > 1 ) {
-				$headers['Bcc'] = $recipients;
-			}
-
-			$email_sent = wp_mail(
-				$to, // if multiple ones, only the first recipient's here
-				$title,
-				$message,
-				$headers // the rest of the recipients are here
-			);
-
-			if ( $email_sent ) {
-				// update share meta
-				$nb = (int) get_post_meta( $post -> ID, '_jsps_email_shares', true );
-				update_post_meta( $post -> ID, '_jsps_email_shares', ++$nb );
-
-				// sent successful result
-				wp_send_json_success( esc_html__( 'Post successfully sent!', 'juiz-social-post-sharer' ) ) ;
-
-			} else {
-				wp_send_json_error( array( 5, esc_html__( 'Error trying to send your message. Sorry for that.', 'juiz-social-post-sharer' ), $headers, $message, $recipients, $title ) );
-			}
-		} else {
-			wp_send_json_error( array( 2, esc_html__( 'Seems like the post ID you tried to share is not good.', 'juiz-social-post-sharer' ) ) );
-		}
-	} else {
+	if ( ! wp_verify_nonce( jsps_get_query_string( 'jsps-email-friend-nonce' ), 'jsps-email-friend' ) ) {
 		wp_send_json_error( array( 1, esc_html__( 'Your session is expired. Sorry. Retry after reloading the page.', 'juiz-social-post-sharer' ) ) );
 	}
+
+	$post = get_post( absint( jsps_get_query_string( 'id' ) ) );
+
+	if ( ! jsps_is_shareable_post( $post ) ) {
+		wp_send_json_error( array( 2, esc_html__( 'Seems like the post ID you tried to share is not good.', 'juiz-social-post-sharer' ) ) );
+	}
+
+	$sender_email = sanitize_email( jsps_get_query_string( 'email' ) );
+
+	if ( ! is_email( $sender_email ) ) {
+		wp_send_json_error( array( 3, esc_html__( 'Your email address is invalid.', 'juiz-social-post-sharer' ) ) );
+	}
+
+	if ( ! isset( $_GET['friend'] ) ) {
+		wp_send_json_error( array( 6, esc_html__( 'No recipient email address.', 'juiz-social-post-sharer' ) ) );
+	}
+
+	$recipients = jsps_email_parse_recipients( wp_unslash( $_GET['friend'] ) );
+
+	if ( is_wp_error( $recipients ) ) {
+		wp_send_json_error( array( $recipients->get_error_code(), $recipients->get_error_message() ) );
+	}
+
+	if ( jsps_email_is_rate_limited( count( $recipients ) ) ) {
+		wp_send_json_error( array( 8, esc_html__( 'Too many emails sent. Please try again later.', 'juiz-social-post-sharer' ) ) );
+	}
+
+	$sender_name = jsps_email_sanitize_name( jsps_get_query_string( 'name' ) );
+	$user_msg    = sanitize_textarea_field( jsps_get_query_string( 'message' ) );
+	$user_msg    = mb_substr( $user_msg, 0, 1000 );
+
+	// Prepare the message and title.
+	$opts      = jsps_get_option();
+	$title     = wp_strip_all_tags( jsps_render_mail_content( $opts['juiz_sps_mail_subject'], $post ) );
+	$permalink = get_permalink( $post->ID );
+	$message   = '' !== $user_msg ? $user_msg . "\n\n" . $permalink : jsps_render_mail_content( $opts['juiz_sps_mail_body'], $post );
+
+	// Tell the recipients who shared it, since the mail comes from the site.
+	$sender_label = '' !== $sender_name ? $sender_name . ' (' . $sender_email . ')' : $sender_email;
+	$message      = sprintf(
+		/* translators: %s: name and email address of the person sharing the article */
+		__( '%s shared this article with you:', 'juiz-social-post-sharer' ),
+		$sender_label
+	) . "\n\n" . $message;
+
+	/*
+	 * Headers are complete "Name: value" strings with fixed names. User input
+	 * only ever lands in a value, already stripped of delimiters. The From
+	 * address stays the site's own (no spoofing); the visitor goes in Reply-To.
+	 */
+	$headers = array(
+		'Reply-To: ' . ( '' !== $sender_name ? $sender_name . ' <' . $sender_email . '>' : $sender_email ),
+	);
+
+	// First recipient in To, the others in Bcc so they don't see each other.
+	// Addresses passed is_email(): no colon, comma, space or line break possible.
+	$to = array_shift( $recipients );
+
+	if ( ! empty( $recipients ) ) {
+		$headers[] = 'Bcc: ' . implode( ', ', $recipients );
+	}
+
+	$from_name_cb = function () use ( $sender_name ) {
+		return '' !== $sender_name
+			/* translators: 1: sender name, 2: site name */
+			? sprintf( __( '%1$s via %2$s', 'juiz-social-post-sharer' ), $sender_name, wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) )
+			: wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+	};
+
+	add_filter( 'wp_mail_from_name', $from_name_cb, 99 );
+
+	$email_sent = wp_mail( $to, $title, $message, $headers );
+
+	remove_filter( 'wp_mail_from_name', $from_name_cb, 99 );
+
+	if ( ! $email_sent ) {
+		wp_send_json_error( array( 5, esc_html__( 'Error trying to send your message. Sorry for that.', 'juiz-social-post-sharer' ) ) );
+	}
+
+	$nb = (int) get_post_meta( $post->ID, '_jsps_email_shares', true );
+	update_post_meta( $post->ID, '_jsps_email_shares', ++$nb );
+
+	wp_send_json_success( esc_html__( 'Post successfully sent!', 'juiz-social-post-sharer' ) );
 }
 
 /**
@@ -126,45 +260,52 @@ function jsps_ajax_email_friend() {
 add_action( 'wp_ajax_jsps-click-count', 'jsps_ajax_click_count' );
 add_action( 'wp_ajax_nopriv_jsps-click-count', 'jsps_ajax_click_count' );
 
+/**
+ * Read the stored counters of a post, keeping only registered networks.
+ * Unknown keys (removed networks, junk) are ignored, never returned.
+ *
+ * @param  int $post_id The post ID.
+ * @return array        network slug => count.
+ *
+ * @since  2.3.8
+ */
+function jsps_get_post_counters( $post_id ) {
+	$counters = get_post_meta( $post_id, '_jsps_counters', true );
+	$counters = is_array( $counters ) ? $counters : array();
+
+	return array_map( 'intval', array_intersect_key( $counters, jsps_get_all_registered_networks() ) );
+}
+
 function jsps_ajax_click_count() {
 
-	if ( isset( $_GET['jsps-click-count-nonce'] ) && wp_verify_nonce( $_GET['jsps-click-count-nonce'], 'jsps-click-count' ) ) {
-
-		$post = '';
-
-		if ( isset( $_GET['id'] ) && isset( $_GET['network'] ) && $post = get_post( $_GET['id'] ) ) {
-			
-			// Get post meta
-			$network = sanitize_key( $_GET['network'] );
-			$counters = get_post_meta( $post -> ID, '_jsps_counters', true );
-
-			// If this post doesn't have any counter yet.
-			if ( $counters === null || $counters === '' ) {
-				$counters = array();
-				$counters[ $network ] = 1;
-			} elseif ( is_array( $counters ) ) {
-				$nb = isset( $counters[ $network ] ) ? (int) $counters[ $network ] : 0;
-				$nb++;
-				$counters[ $network ] = $nb;
-			}
-
-			// Update post meta info - It's auto serialized.
-			$is_updated = update_post_meta( $post -> ID, '_jsps_counters', $counters );
-			
-			// Check the update.
-			if ( $is_updated ) {
-				// Sent successful result
-				wp_send_json_success( array( 'Count increment successful', $network, $nb, $counters ) );
-
-			} else {
-				wp_send_json_error( array( 5, 'Error trying to update the count number. Sorry for that.', $headers ) );
-			}
-		} else {
-			wp_send_json_error( array( 2, 'Seems like the post ID you tried to share is not good.' ) );
-		}
-	} else {
+	if ( ! wp_verify_nonce( jsps_get_query_string( 'jsps-click-count-nonce' ), 'jsps-click-count' ) ) {
 		wp_send_json_error( array( 1, 'Your session is expired. Sorry. Retry after reloading the page.' ) );
 	}
+
+	$post    = get_post( absint( jsps_get_query_string( 'id' ) ) );
+	$network = sanitize_key( jsps_get_query_string( 'network' ) );
+
+	if ( ! jsps_is_shareable_post( $post ) ) {
+		wp_send_json_error( array( 2, 'Seems like the post ID you tried to share is not good.' ) );
+	}
+
+	// Only registered networks can be counted: prevents unbounded post meta growth.
+	if ( '' === $network || ! array_key_exists( $network, jsps_get_all_registered_networks() ) ) {
+		wp_send_json_error( array( 3, 'Unknown network.' ) );
+	}
+
+	$counters = get_post_meta( $post->ID, '_jsps_counters', true );
+	$counters = is_array( $counters ) ? $counters : array();
+
+	$nb = ( isset( $counters[ $network ] ) ? (int) $counters[ $network ] : 0 ) + 1;
+	$counters[ $network ] = $nb;
+
+	// Update post meta info - It's auto serialized.
+	if ( update_post_meta( $post->ID, '_jsps_counters', $counters ) ) {
+		wp_send_json_success( array( 'Count increment successful', $network, $nb, jsps_get_post_counters( $post->ID ) ) );
+	}
+
+	wp_send_json_error( array( 5, 'Error trying to update the count number. Sorry for that.' ) );
 }
 
 /**
@@ -179,24 +320,16 @@ add_action( 'wp_ajax_nopriv_jsps-get-counters', 'jsps_ajax_get_counter' );
 
 function jsps_ajax_get_counter() {
 
-	if ( isset( $_GET['jsps-get-counters-nonce'] ) && wp_verify_nonce( $_GET['jsps-get-counters-nonce'], 'jsps-get-counters' ) ) {
-
-		$post = '';
-
-		if ( isset( $_GET['id'] ) && $post = get_post( $_GET['id'] ) ) {
-			
-			// Get post meta
-			$counters = get_post_meta( $post -> ID, '_jsps_counters', true );
-
-			// If this post doesn't have any counter yet.
-			$counters = ( $counters === null || $counters === '' ) ? array() : $counters;
-			
-			wp_send_json_success( array( 'Got Counters', $counters ) );
-
-		} else {
-			wp_send_json_error( array( 2, esc_html__( 'Seems like the post ID you tried to share is not good.', 'juiz-social-post-sharer' ) ) );
-		}
-	} else {
+	if ( ! wp_verify_nonce( jsps_get_query_string( 'jsps-get-counters-nonce' ), 'jsps-get-counters' ) ) {
 		wp_send_json_error( array( 1, esc_html__( 'Your session is expired. Sorry. Retry after reloading the page.', 'juiz-social-post-sharer' ) ) );
 	}
+
+	$post = get_post( absint( jsps_get_query_string( 'id' ) ) );
+
+	if ( ! jsps_is_shareable_post( $post ) ) {
+		wp_send_json_error( array( 2, esc_html__( 'Seems like the post ID you tried to share is not good.', 'juiz-social-post-sharer' ) ) );
+	}
+
+	// Empty array is sent as [] and the JS handles both {} and [].
+	wp_send_json_success( array( 'Got Counters', jsps_get_post_counters( $post->ID ) ) );
 }

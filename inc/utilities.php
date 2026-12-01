@@ -16,14 +16,19 @@ if ( ! function_exists( 'juiz_sf_get_current_url' ) ) {
 	 */
 	function juiz_sf_get_current_url( $mode = 'base' ) {
 		
-		$url = 'http' . ( is_ssl() ? 's' : '' ) . '://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
-		
+		// Scheme and host come from the site settings, never from the (client controlled) Host header,
+		// so a forged request can't poison cached share links.
+		$home = wp_parse_url( home_url() );
+		$url  = ( is_ssl() ? 'https' : 'http' ) . '://' . $home['host'] . ( isset( $home['port'] ) ? ':' . $home['port'] : '' );
+		$url .= isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/';
+
 		switch ( $mode ) {
 			case 'raw' :
 				return $url;
 				break;
 			case 'base' :
-				return reset( explode( '?', $url ) );
+				$exp = explode( '?', $url );
+				return reset( $exp );
 				break;
 			case 'uri' :
 				$exp = explode( '?', $url );
@@ -154,6 +159,35 @@ if ( ! function_exists( 'jsps_get_all_registered_networks' ) ) {
 	}
 }
 
+if ( ! function_exists( 'juiz_sps_sanitize_network_order' ) ) {
+	/**
+	 * Keep only registered network slugs, in the given order, without duplicates.
+	 *
+	 * @param  (mixed) $order Raw order list.
+	 * @return (array)        Clean list of network slugs.
+	 *
+	 * @since  2.3.8
+	 */
+	function juiz_sps_sanitize_network_order( $order ) {
+		if ( ! is_array( $order ) ) {
+			return array();
+		}
+
+		$registered = jsps_get_all_registered_networks();
+		$clean      = array();
+
+		foreach ( $order as $slug ) {
+			$slug = is_scalar( $slug ) ? sanitize_key( $slug ) : '';
+
+			if ( '' !== $slug && isset( $registered[ $slug ] ) ) {
+				$clean[ $slug ] = $slug;
+			}
+		}
+
+		return array_values( $clean );
+	}
+}
+
 if ( ! function_exists( 'jsps_get_displayable_networks' ) ) {
 	/**
 	 * Get an array of exploitable ordered list of networks for front and admin purpose
@@ -266,7 +300,8 @@ if ( ! function_exists('jsps_get_excerpt') ) {
 	 	 * @return                 The filtered number of letters.
 		 */
 		$count = apply_filters( 'jsps_get_excerpt_letter_count', $count );
-		$text  = wordwrap( wp_strip_all_tags( $post->post_excerpt ), (int) $count, "***", true );
+		// Password protected posts never expose their excerpt.
+		$text  = post_password_required( $post ) ? '' : wordwrap( wp_strip_all_tags( $post->post_excerpt ), (int) $count, "***", true );
 		$tcut  = explode("***", $text);
 
 		/**
@@ -283,6 +318,102 @@ if ( ! function_exists('jsps_get_excerpt') ) {
 	 	 *
 		 */
 		return apply_filters( 'jsps_get_excerpt', $tcut[0], $count );
+	}
+}
+
+if ( ! function_exists( 'jsps_get_local_svg_path' ) ) {
+	/**
+	 * Map an icon URL pointing inside wp-content to its file path, if it is
+	 * an existing .svg file really located under WP_CONTENT_DIR.
+	 *
+	 * @param  (string) $url The icon URL.
+	 * @return (string|false) The absolute file path, or false.
+	 *
+	 * @since  2.3.8
+	 */
+	function jsps_get_local_svg_path( $url ) {
+		$path        = wp_parse_url( $url, PHP_URL_PATH );
+		$content_dir = realpath( WP_CONTENT_DIR );
+		$content_url = wp_parse_url( content_url(), PHP_URL_PATH );
+
+		if ( ! $path || ! $content_dir || ! $content_url || wp_parse_url( $url, PHP_URL_HOST ) !== wp_parse_url( content_url(), PHP_URL_HOST ) ) {
+			return false;
+		}
+
+		$content_url = trailingslashit( $content_url );
+
+		if ( 0 !== strpos( $path, $content_url ) || 'svg' !== strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) ) {
+			return false;
+		}
+
+		$file = realpath( $content_dir . DIRECTORY_SEPARATOR . rawurldecode( substr( $path, strlen( $content_url ) ) ) );
+
+		// realpath() resolves any "../": the file must still be inside wp-content.
+		if ( ! $file || 0 !== strpos( $file, $content_dir . DIRECTORY_SEPARATOR ) ) {
+			return false;
+		}
+
+		return is_file( $file ) ? $file : false;
+	}
+}
+
+if ( ! function_exists( 'jsps_get_remote_svg' ) ) {
+	/**
+	 * Fetch the SVG markup of a custom network icon given as a URL.
+	 *
+	 * Only http(s) URLs are fetched (no file://, no php://), through the WP HTTP API
+	 * with its safe-URL checks. The result is cached (per request and in a transient)
+	 * instead of being downloaded on every page view. Only the `<svg>…</svg>` part is kept.
+	 *
+	 * @param  (string) $url The icon URL.
+	 * @return (string)      The SVG markup, or '' when unavailable.
+	 *
+	 * @since  2.3.8
+	 */
+	function jsps_get_remote_svg( $url ) {
+		static $cache = array();
+
+		if ( isset( $cache[ $url ] ) ) {
+			return $cache[ $url ];
+		}
+
+		$key = 'jsps_svg_' . md5( $url );
+		$svg = get_transient( $key );
+
+		if ( false === $svg ) {
+			$svg    = '';
+			$body   = '';
+			$scheme = wp_parse_url( $url, PHP_URL_SCHEME );
+			$local  = jsps_get_local_svg_path( $url );
+
+			if ( $local ) {
+				// Icon hosted in wp-content (theme, plugin, uploads): read it from disk.
+				$body = (string) file_get_contents( $local );
+			} elseif ( in_array( $scheme, array( 'http', 'https' ), true ) && wp_http_validate_url( $url ) ) {
+				$response = wp_safe_remote_get( $url, array( 'timeout' => 5, 'limit_response_size' => 102400 ) );
+				$body     = 200 === (int) wp_remote_retrieve_response_code( $response ) ? (string) wp_remote_retrieve_body( $response ) : '';
+			}
+
+			if ( '' !== $body ) {
+				$start    = stripos( $body, '<svg' );
+				$end      = strripos( $body, '</svg>' );
+
+				if ( false !== $start && false !== $end && $end > $start ) {
+					$svg = substr( $body, $start, $end - $start + 6 );
+					// No scripts or inline event handlers inside an inline SVG.
+					$svg = preg_replace( '#<script\b[^>]*>.*?</script\s*>#is', '', $svg );
+					$svg = preg_replace( '#\s+on[a-z]+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $svg );
+					$svg = preg_replace( '#(href\s*=\s*["\']?)\s*javascript:#i', '$1#', $svg );
+				}
+			}
+
+			// Cache failures too (shorter) so a dead URL isn't fetched on every view.
+			set_transient( $key, $svg, '' === $svg ? HOUR_IN_SECONDS : DAY_IN_SECONDS );
+		}
+
+		$cache[ $url ] = $svg;
+
+		return $svg;
 	}
 }
 
@@ -307,8 +438,11 @@ if ( ! function_exists('jsps_get_network_html_icon') ) {
 		if ( ! isset( $network_info['icon'] ) ) return $icon;
 			
 		if ( filter_var( $network_info['icon'], FILTER_VALIDATE_URL ) ) {
-			$svg_file = file_get_contents( $network_info['icon'] );
-			$svg_file = substr( $svg_file, strpos( $svg_file, '<svg' ) );
+			$svg_file = jsps_get_remote_svg( $network_info['icon'] );
+
+			if ( '' === $svg_file ) {
+				return $is_front ? '' : $icon;
+			}
 
 			// focusable="false" prevents double focus on SVG elements on IE.
 			$icon = $is_front ? $svg_file : '<i>' . preg_replace( '#<svg#', '<svg focusable="false"', $svg_file ) . '</i>';
@@ -594,7 +728,8 @@ function jsps_get_initial_old_settings() {
 /**
  * A utility to remove existing options for Nobs plugin.
  * Used for debugging purpose, or support purpose.
- * (in options-general.php?page=juiz-social-post-sharer add &action=reset-options)
+ * (in options-general.php?page=juiz-social-post-sharer add &action=reset-options&_wpnonce=…
+ * the nonce being wp_create_nonce( 'jsps-reset-options' ), admins only.)
  *
  * @since 2.0.0
  */
