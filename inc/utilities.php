@@ -159,6 +159,37 @@ if ( ! function_exists( 'jsps_get_all_registered_networks' ) ) {
 	}
 }
 
+if ( ! function_exists( 'jsps_get_pinmarklet_url' ) ) {
+	/**
+	 * URL of the Pinterest "pick an image" script. Given to the JS by the server only
+	 * (never read from the page markup, which content authors can write).
+	 *
+	 * @return (string) The https URL, or '' to disable it.
+	 *
+	 * @since  2.4.0
+	 */
+	function jsps_get_pinmarklet_url() {
+		static $url = null;
+
+		if ( null === $url ) {
+			/**
+			 * URL of the Pinterest "pick an image" script, used when the post has no featured image or when image sniffing is forced.
+			 * The `javascript:` link used before 2.4.0 was removed by `esc_url()`, making the button useless.
+			 *
+			 * @hook jsps_pinterest_pinmarklet_url
+			 *
+			 * @since  2.4.0 First version
+			 * @param  {string} $url=https://assets.pinterest.com/js/pinmarklet.js The script URL (https only). Return an empty string to only use the Pinterest page.
+			 * @return {string} The script URL.
+			 */
+			$url = (string) apply_filters( 'jsps_pinterest_pinmarklet_url', 'https://assets.pinterest.com/js/pinmarklet.js' );
+			$url = 'https' === wp_parse_url( $url, PHP_URL_SCHEME ) ? esc_url_raw( $url ) : '';
+		}
+
+		return $url;
+	}
+}
+
 if ( ! function_exists( 'juiz_sps_sanitize_network_order' ) ) {
 	/**
 	 * Keep only registered network slugs, in the given order, without duplicates.
@@ -225,9 +256,22 @@ if ( ! function_exists( 'jsps_get_displayable_networks' ) ) {
 		// Merge Custom and Core Networks, Core has the priority here.
 		$merged_networks = array_merge( $custom_networks, $core_networks );
 
-		// Merge Options registered by user with complete list
-		if ( ! isset( $networks['google'] ) ) {
-			$merged_networks = array_merge( $merged_networks, $networks );
+		// Merge Options registered by user with complete list.
+		// Since 2.4.0, for registered networks only the visibility comes from the stored settings:
+		// name, icon, colors… come from the code, so new data (e.g. icons) reach existing sites.
+		if ( ! isset( $networks['google'] ) && is_array( $networks ) ) {
+			foreach ( $networks as $slug => $stored ) {
+				if ( isset( $merged_networks[ $slug ] ) && is_array( $stored ) ) {
+					if ( isset( $stored['visible'] ) ) {
+						$merged_networks[ $slug ]['visible'] = (int) $stored['visible'];
+					} elseif ( isset( $stored[0] ) ) {
+						$merged_networks[ $slug ]['visible'] = (int) $stored[0];
+					}
+				} elseif ( ! isset( $merged_networks[ $slug ] ) ) {
+					// Not registered anymore: kept as before (removed later if not displayable).
+					$merged_networks[ $slug ] = $stored;
+				}
+			}
 		}
 
 		$dnetworks = juiz_sps_get_ordered_networks( $merged_networks, $order );
@@ -301,7 +345,13 @@ if ( ! function_exists('jsps_get_excerpt') ) {
 		 */
 		$count = apply_filters( 'jsps_get_excerpt_letter_count', $count );
 		// Password protected posts never expose their excerpt.
-		$text  = post_password_required( $post ) ? '' : wordwrap( wp_strip_all_tags( $post->post_excerpt ), (int) $count, "***", true );
+		// Since 2.4.0, falls back to the post content when there is no manual excerpt.
+		$source = '';
+		if ( $post instanceof WP_Post && ! post_password_required( $post ) ) {
+			$source = '' !== trim( $post->post_excerpt ) ? $post->post_excerpt : strip_shortcodes( function_exists( 'excerpt_remove_blocks' ) ? excerpt_remove_blocks( $post->post_content ) : $post->post_content );
+			$source = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $source ) ) );
+		}
+		$text  = wordwrap( $source, (int) $count, "***", true );
 		$tcut  = explode("***", $text);
 
 		/**
@@ -332,28 +382,42 @@ if ( ! function_exists( 'jsps_get_local_svg_path' ) ) {
 	 * @since  2.3.8
 	 */
 	function jsps_get_local_svg_path( $url ) {
-		$path        = wp_parse_url( $url, PHP_URL_PATH );
-		$content_dir = realpath( WP_CONTENT_DIR );
-		$content_url = wp_parse_url( content_url(), PHP_URL_PATH );
+		$path = wp_parse_url( $url, PHP_URL_PATH );
+		$host = wp_parse_url( $url, PHP_URL_HOST );
 
-		if ( ! $path || ! $content_dir || ! $content_url || wp_parse_url( $url, PHP_URL_HOST ) !== wp_parse_url( content_url(), PHP_URL_HOST ) ) {
+		if ( ! $path || 'svg' !== strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) ) {
 			return false;
 		}
 
-		$content_url = trailingslashit( $content_url );
+		// URL base => directory. Since 2.4.0 the plugins directory too (it can be moved out of wp-content).
+		$roots = array(
+			content_url() => WP_CONTENT_DIR,
+			plugins_url() => WP_PLUGIN_DIR,
+		);
 
-		if ( 0 !== strpos( $path, $content_url ) || 'svg' !== strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ) ) {
-			return false;
+		foreach ( $roots as $base_url => $base_dir ) {
+			$base_dir  = realpath( $base_dir );
+			$base_path = wp_parse_url( $base_url, PHP_URL_PATH );
+
+			if ( ! $base_dir || ! $base_path || $host !== wp_parse_url( $base_url, PHP_URL_HOST ) ) {
+				continue;
+			}
+
+			$base_path = trailingslashit( $base_path );
+
+			if ( 0 !== strpos( $path, $base_path ) ) {
+				continue;
+			}
+
+			$file = realpath( $base_dir . DIRECTORY_SEPARATOR . rawurldecode( substr( $path, strlen( $base_path ) ) ) );
+
+			// realpath() resolves any "../": the file must still be inside the directory.
+			if ( $file && 0 === strpos( $file, $base_dir . DIRECTORY_SEPARATOR ) && is_file( $file ) ) {
+				return $file;
+			}
 		}
 
-		$file = realpath( $content_dir . DIRECTORY_SEPARATOR . rawurldecode( substr( $path, strlen( $content_url ) ) ) );
-
-		// realpath() resolves any "../": the file must still be inside wp-content.
-		if ( ! $file || 0 !== strpos( $file, $content_dir . DIRECTORY_SEPARATOR ) ) {
-			return false;
-		}
-
-		return is_file( $file ) ? $file : false;
+		return false;
 	}
 }
 

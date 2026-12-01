@@ -5,7 +5,7 @@ Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=P39NJ
 Tags: social, buttons, share, sharing, network
 Requires at least: 4.6
 Tested up to: 6.9.1
-Stable tag: 2.3.8
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -189,6 +189,32 @@ Find my plugins at <a href="http://profiles.wordpress.org/creativejuiz/">http://
 
 
 == Changelog ==
+
+= 2.4.0 =
+* **Icons and colors for the networks added in 2.3.6**: Bluesky, Mastodon, Telegram, Gmail, Flipboard, Wykop and Hatena no longer show an empty icon. SVG icons (`fill="currentColor"`, from Simple Icons, CC0) and brand colors adjusted to a 4.5:1 contrast ratio (WCAG AA), in all the skins.
+ * Skins 1, 2 and 6 now also use the color given by custom networks (`color` / `hcolor`), like skins 5, 7 and 8 already did.
+ * The icon, colors and name of a network now always come from the plugin code: saving the settings no longer freezes them (only the visibility is stored).
+ * "Haneta" is renamed "Hatena" (Hatena Bookmark), and its link now uses HTTPS.
+* **New option: load CSS & JS only where buttons are displayed** (Settings › Advanced settings)
+ * Default for new installs. Existing sites keep loading them on every page until they switch.
+ * Detected: automatic display, shortcodes and blocks in the displayed posts, WP Job Manager listings. Buttons printed by a theme template (`juiz_sps()`) still work, their CSS is then loaded in the footer: use the new `jsps_load_assets` filter to load it in the head on those templates.
+ * The theme folder is no longer scanned on every page view when a core skin is used.
+* **Faster counters**
+ * One request for all the buttons bars of the page (was one per bar), with a batch endpoint (`ids` parameter, filter `jsps_counters_batch_max_ids`).
+ * Clicking a button opens the share link right away: the click is counted in the background (`sendBeacon`/`fetch`) instead of delaying the share. Fixes the share windows sometimes blocked as popups.
+ * The previous GET endpoints still work for pages cached with the old script.
+ * New `window.nobsShareButtons.refresh( container )` to load counters for buttons added later (infinite scroll).
+* **Content Security Policy friendly**: the Share API button no longer prints an inline script (data attributes, new `jsps_share_api_data` filter), and the modal CSS no longer uses an inline `onload` handler.
+* **Bug fixes**
+ * Pinterest button (no featured image or "force sniffing" option) did nothing: the `javascript:` link was removed by WordPress. It now loads the Pinterest image picker (filter `jsps_pinterest_pinmarklet_url`), or opens Pinterest without JavaScript.
+ * Share API button on archive pages shared the first post's title and the archive URL. It now shares its own post.
+ * On archive pages, counters were updated on every bar after a click. Now only the bars of the shared post.
+ * Buttons texts could appear inside auto-generated excerpts (widgets, related posts…).
+ * Buttons could be printed twice on WP Job Manager listings depending on the plugins load order (filter `jsps_wpjm_integration` to disable the integration).
+ * PHP warnings when buttons are printed without a current post (404 page…). The current page is then shared, or nothing is printed for template calls (filter `jsps_render_without_post`).
+ * Share texts used "…" as description when the post had no manual excerpt: the beginning of the content is now used.
+ * The Pinterest image URL is now properly encoded.
+* **New filters**: `jsps_load_assets`, `jsps_counters_batch_max_ids`, `jsps_share_api_data`, `jsps_pinterest_pinmarklet_url`, `jsps_render_without_post`, `jsps_wpjm_integration`, `jsps_require_main_loop` (only print buttons in the main loop). See the [hooks documentation](https://sharebuttons.social/doc/).
 
 = 2.3.8 =
 **Security release. Please update.**
@@ -546,6 +572,9 @@ Find my plugins at <a href="http://profiles.wordpress.org/creativejuiz/">http://
 
 
 == Upgrade Notice ==
+
+= 2.4.0 =
+Icons and colors for Bluesky, Mastodon, Telegram, Gmail, Flipboard, Wykop and Hatena. Faster counters, non-blocking share buttons, CSP friendly. New option to load the plugin CSS & JS only where buttons are displayed (off for existing sites).
 
 = 2.3.8 =
 Security release: fixes a mail header injection in the "Share by email" feature (VC-CVD-02155) and hardens several other endpoints. Update recommended.

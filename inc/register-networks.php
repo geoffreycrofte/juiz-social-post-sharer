@@ -70,33 +70,61 @@ function jsps_register_core_networks( $core_networks ) {
 			'name'    => _x( 'WhatsApp', 'Button Name', 'juiz-social-post-sharer' ),
 			'visible' => 0,
 		),
-		'telegram'    => array(
+		'telegram'  => array(
 			'name'    => _x( 'Telegram', 'Button Name', 'juiz-social-post-sharer' ),
 			'visible' => 0,
+			// Since 2.4.0: SVG icon (Simple Icons, CC0) and accessible brand colors (4.5:1 on white).
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/telegram.svg',
+			'color'   => '#1D7DAD',
+			'hcolor'  => '#18678E',
 		),
-		'gmail'    => array(
+		'gmail'     => array(
 			'name'    => _x( 'Gmail', 'Button Name', 'juiz-social-post-sharer' ),
 			'visible' => 0,
+			// Since 2.4.0: SVG icon (Simple Icons, CC0) and accessible brand colors (4.5:1 on white).
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/gmail.svg',
+			'color'   => '#D73E31',
+			'hcolor'  => '#B03328',
 		),
-		'flipboard'    => array(
+		'flipboard' => array(
 			'name'    => _x( 'Flipboard', 'Button Name', 'juiz-social-post-sharer' ),
 			'visible' => 0,
+			// Since 2.4.0: SVG icon (Simple Icons, CC0) and accessible brand colors (4.5:1 on white).
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/flipboard.svg',
+			'color'   => '#E12828',
+			'hcolor'  => '#B92121',
 		),
-		'bluesky'     => array(
+		'bluesky'   => array(
 			'name'    => _x( 'Bluesky', 'Button Name', 'juiz-social-post-sharer' ),
 			'visible' => 1,
+			// Since 2.4.0: SVG icon (Simple Icons, CC0) and accessible brand colors (4.5:1 on white).
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/bluesky.svg',
+			'color'   => '#0275E0',
+			'hcolor'  => '#0260B8',
 		),
-		'mastodon'    => array(
+		'mastodon'  => array(
 			'name'    => _x( 'Mastodon', 'Button Name', 'juiz-social-post-sharer' ),
 			'visible' => 0,
+			// Since 2.4.0: SVG icon (Simple Icons, CC0) and accessible brand colors (4.5:1 on white).
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/mastodon.svg',
+			'color'   => '#6162FA',
+			'hcolor'  => '#5050CD',
 		),
-		'wykop'       => array(
+		'wykop'     => array(
 			'name'    => _x( 'Wykop', 'Button Name', 'juiz-social-post-sharer' ),
 			'visible' => 0,
+			// Since 2.4.0: SVG icon (Simple Icons, CC0) and accessible brand colors (4.5:1 on white).
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/wykop.svg',
+			'color'   => '#367DA9',
+			'hcolor'  => '#2C678B',
 		),
-		'haneta'      => array(
-			'name'    => _x( 'Haneta', 'Button Name', 'juiz-social-post-sharer' ),
+		'haneta'    => array(
+			'name'    => _x( 'Hatena', 'Button Name', 'juiz-social-post-sharer' ),
 			'visible' => 0,
+			// Since 2.4.0: SVG icon (Simple Icons, CC0) and accessible brand colors (4.5:1 on white).
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/haneta.svg',
+			'color'   => '#007EAB',
+			'hcolor'  => '#00678C',
 		),
 
 		// Some utilities
