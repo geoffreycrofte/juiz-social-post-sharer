@@ -27,6 +27,10 @@ Thumbs.db
 README.md
 node_modules/
 hookdoc.json
+
+# Block sources (the plugin ships the compiled build/)
+src/
+build/*.map
 package-lock.json
 package.json
 
