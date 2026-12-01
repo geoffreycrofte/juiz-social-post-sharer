@@ -2,7 +2,7 @@
  * Plugin Name: Nobs • Share Buttons
  * Plugin URI: https://sharebuttons.social
  * Author: Geoffrey Crofte
- * Updated: 2.3.8 - Keyboard support for all buttons, per-post counters on archives.
+ * Updated: 2.4.0 - One request for all counters, non-blocking click counting, Share API without inline script.
  */
 ;
 document.addEventListener("DOMContentLoaded", function(event) {
@@ -43,259 +43,330 @@ document.addEventListener("DOMContentLoaded", function(event) {
             return 0;
         }
     };
-    const nobs_count_type = function() {
-        if ( document.querySelector('.juiz_sps_counters.counters_both') ) {
-            return 'both';
-        } else if ( document.querySelector('.juiz_sps_counters.counters_subtotal' ) ) {
-            return 'subtotal';
-        } else if ( document.querySelector('.juiz_sps_counters.counters_total' ) ) {
-            return 'total';
-        }
-        return 'nope';
-    };
     let open_modal,
         bookmark_it;
 
-    /*
-    var pinterest_url = https://api.pinterest.com/v1/urls/count.json?url=https://google.com;
-    // return : receiveCount({"url":"https://google.com","count":1})
-    */
-    if ( document.querySelector('.juiz_sps_counters') ) {
-        const nobs               = document.querySelectorAll('.juiz_sps_counters');
-        const nobs_plugin_url    = document.querySelector('.juiz_sps_info_plugin_url').value;
-        const nobs_post_url      = document.querySelector('.juiz_sps_info_permalink').value;
-        const nobs_post_id       = document.querySelector('.juiz_sps_info_post_id').value;
+    /**
+     * Helpers for counters and actions.
+     * @since 2.4.0
+     */
+    const nobs_bars_for_post = function( post_id ) {
+        return document.querySelectorAll('.juiz_sps_links[data-post-id="' + parseInt( post_id, 10 ) + '"]');
+    };
 
-        // Reach each occurrence of a bar of buttons.
-        nobs.forEach(function(btnbar) {
-            let nobs_items =  btnbar.querySelectorAll('.juiz_sps_item');
-            let post_id = ( btnbar.closest('.juiz_sps_links') || document.querySelector('.juiz_sps_links') ).getAttribute('data-post-id');
-            let nobs_item_class = '';
-            let nobs_total_count = 0;
+    // Render the counters of one bar of buttons from a { network: count } object.
+    const nobs_render_counters = function( btnbar, data ) {
+        let nobs_item_class  = btnbar.classList.contains('counters_total') ? 'juiz_hidden_counter' : '';
+        let nobs_total_count = 0;
 
-            if ( btnbar.classList.contains('counters_total') ) {
-                nobs_item_class = 'juiz_hidden_counter';
-            }
+        // Clean a previous rendering (refresh).
+        btnbar.querySelectorAll('.juiz_sps_counter, .juiz_sps_total_text, .juiz_sps_total_number').forEach(function(el) {
+            el.remove();
+        });
 
-            if ( nobs_items === null ) {
+        btnbar.querySelectorAll('.juiz_sps_item').forEach(function(item) {
+            if ( item.classList.contains('juiz_sps_totalcount_item') ) {
                 return;
             }
 
-            let to_send = {
-                'action': 'jsps-get-counters',
-                'jsps-get-counters-nonce': jsps.getCountersNonce,
-                'id': post_id
-            };
+            let btn   = item.querySelector('button, a');
+            let count = btn ? parseInt( data[ btn.getAttribute('data-nobs-key') ], 10 ) : 0;
 
-            // XHR Request.
-            let xhr = new XMLHttpRequest();
+            if ( ! count ) {
+                return;
+            }
 
-            // Setup our listener to process completed requests
-            xhr.onload = function () {
-                if (xhr.status >= 200 && xhr.status < 300) {
-                    let data = JSON.parse( xhr.response );
-
-                    data = typeof data.data === "object" ? data.data[1] : {};
-
-                    nobs_items.forEach(function(item) {
-                        if ( item.classList.contains('juiz_sps_totalcount_item') ) {
-                            return;
-                        }
-
-                        let key = item.querySelector('button, a').getAttribute('data-nobs-key');
-
-                        if ( ! data[ key ] ) {
-                            return;
-                        }
-
-                        let counter = document.createElement('span');
-                        counter.classList.add('juiz_sps_counter');
-                        if ( nobs_item_class !== '' ) {
-                            counter.classList.add( nobs_item_class );
-                        }
-                        counter.setAttribute('data-nobs-raw-count', data[ key ] );
-                        counter.textContent = nobs_format_number( parseInt( data[ key ] ) );
-                        item.prepend( counter );
-                        nobs_total_count = nobs_total_count + parseInt( data[ key ] );
-                    });
-
-                    // If btnbar ask for totalcount (both or total only)
-                    // then displays total counter.
-                    if ( ! btnbar.classList.contains('counters_subtotal') ) {
-                        let total_counter = document.createElement('span');
-                        let total_number  = document.createElement('span');
-                        let total_element = btnbar.querySelector('.juiz_sps_totalcount');
-                        let total_text    = total_element.getAttribute('title');
-
-                        total_counter.classList.add('juiz_sps_total_text');
-                        total_counter.classList.add('juiz_sps_maybe_hidden_text');
-                        total_counter.textContent = total_text;
-
-                        total_number.classList.add('juiz_sps_total_number');
-                        total_number.setAttribute('data-nobs-raw-count', nobs_total_count );
-                        total_number.textContent = nobs_format_number( nobs_total_count );
-
-                        // Append the total count
-                        total_element.append( total_counter, total_number );
-                        total_element.setAttribute('title', total_text + ' ' + nobs_total_count );
-                    }
-
-                    if ( parseInt( nobs_total_count ) === 0 ) {
-                        if ( document.querySelectorAll('.juiz_sps_totalcount_item') ) {
-                            document.querySelectorAll('.juiz_sps_totalcount_item').forEach(function(el) {
-                                el.classList.add('juiz_sps_maybe_hidden_text');
-                            });
-                        }
-                    }
-                } else {
-                    console.warn('The request failed!');
-                }
-
-            };
-
-            xhr.open( 'GET', jsps.ajax_url + formatParams( to_send ) );
-            xhr.send();
+            let counter = document.createElement('span');
+            counter.classList.add('juiz_sps_counter');
+            if ( nobs_item_class !== '' ) {
+                counter.classList.add( nobs_item_class );
+            }
+            counter.setAttribute('data-nobs-raw-count', count );
+            counter.textContent = nobs_format_number( count );
+            item.prepend( counter );
+            nobs_total_count = nobs_total_count + count;
         });
-    }
+
+        // If btnbar ask for totalcount (both or total only) then displays total counter.
+        let total_element = btnbar.querySelector('.juiz_sps_totalcount');
+
+        if ( total_element && ! btnbar.classList.contains('counters_subtotal') ) {
+            let total_counter = document.createElement('span');
+            let total_number  = document.createElement('span');
+            let total_text    = total_element.getAttribute('data-nobs-title') || total_element.getAttribute('title');
+
+            total_element.setAttribute('data-nobs-title', total_text);
+
+            total_counter.classList.add('juiz_sps_total_text');
+            total_counter.classList.add('juiz_sps_maybe_hidden_text');
+            total_counter.textContent = total_text;
+
+            total_number.classList.add('juiz_sps_total_number');
+            total_number.setAttribute('data-nobs-raw-count', nobs_total_count );
+            total_number.textContent = nobs_format_number( nobs_total_count );
+
+            total_element.append( total_counter, total_number );
+            total_element.setAttribute('title', total_text + ' ' + nobs_total_count );
+        }
+
+        btnbar.querySelectorAll('.juiz_sps_totalcount_item').forEach(function(el) {
+            el.classList.toggle('juiz_sps_maybe_hidden_text', nobs_total_count === 0);
+        });
+    };
 
     /**
-     * Count Increment.
+     * Counters: one request for all the bars of the page (or of `root`).
+     * @since 2.4.0 Batched (was one request per bar).
      */
-    if ( document.querySelector('.juiz_sps_item') ) {
-        let buttons = document.querySelectorAll('.juiz_sps_item button, .juiz_sps_item a');
+    const nobs_load_counters = function( root ) {
+        let bars = Array.prototype.slice.call(
+            ( root || document ).querySelectorAll('.juiz_sps_links.juiz_sps_counters[data-post-id]:not([data-nobs-counted])')
+        );
 
-        buttons.forEach(function(button) {
-            button.addEventListener('click', function(e) {
-                // Avoid programmatic click duplicate the count.
-                // isTrusted (not clientX === 0): keyboard activation (Enter/Space) must work too.
-                let _event = e;
-                if ( ! e.isTrusted ) {
-                    return;
-                }
+        if ( ! bars.length || typeof jsps === 'undefined' ) {
+            return;
+        }
 
-                // Do the prevention, then count.
-                e.preventDefault();
-                let _this = this;
-                let network = _this.getAttribute('data-nobs-key');
-                let post_id  = ( _this.closest('.juiz_sps_links') || document.querySelector('.juiz_sps_links') ).getAttribute('data-post-id');
-
-                let to_send = {
-                    'action': 'jsps-click-count',
-                    'jsps-click-count-nonce': jsps.clickCountNonce,
-                    'id': post_id,
-                    'network': network
-                };
-
-                // XHR Request.
-                let xhrcount = new XMLHttpRequest();
-
-                // Setup our listener to process completed requests
-                xhrcount.onload = function () {
-                    if (xhrcount.status >= 200 && xhrcount.status < 300) {
-                        let data = JSON.parse( xhrcount.response );
-                        let net_items = document.querySelectorAll('.juiz_sps_link_' + network );
-
-                        if ( data.success === true && document.querySelector('.juiz_sps_counters') ) {
-                            let subtotals = document.querySelector('.juiz_sps_link_' + network + ' .juiz_sps_counter');
-                            let total = document.querySelector('.juiz_sps_totalcount');
-                            let new_count = parseInt( data.data[2] );
-
-                            // If it has a counter already, increment
-                            if ( subtotals ) {
-                                net_items.forEach(function(el){
-                                    if ( el.querySelector('.juiz_sps_counter') === null ) {
-                                        return;
-                                    }
-                                    el.querySelector('.juiz_sps_counter').innerHTML = nobs_format_number( new_count ); 
-                                });
-                            }
-                            // Else build counters, by button.
-                            else if ( nobs_count_type() === 'both' || nobs_count_type() === 'subtotal' ) {
-                                let counter = document.createElement('span');
-                                counter.classList.add('juiz_sps_counter');
-                                counter.textContent = nobs_format_number( new_count )
-
-                                net_items.forEach(function(el) {
-                                    el.prepend( counter );
-                                });
-                            }
-
-                            // If it has a global counter already, increment
-                            if ( total ) {
-                                let totals = document.querySelectorAll('.juiz_sps_totalcount');
-                                totals.forEach(function(tot){
-
-                                    let nb = tot.querySelector('.juiz_sps_total_number');
-                                    let currCount = nb.getAttribute('data-nobs-raw-count');
-                                    nb.textContent = nobs_format_number( parseInt( currCount ) + 1 );
-                                    nb.setAttribute('data-nobs-raw-count', parseInt( currCount ) + 1 );
-                                });
-                            }
-                            // Else, build the total container with it.
-                            else {
-                                if ( nobs_count_type() === 'both' || nobs_count_type() === 'total' ) {
-
-                                }
-                            }
-                        } else {
-                            // Count not successful or no need to increase it visually.
-                            // For now, do nothing about it.
-                        }
-                    } else {
-                        console.warn( xhrcount, xhrcount.status );
-                    }
-
-                    // Finally do the thing it was supposed to do.
-                    if ( _this.href && _this.href !== '' && _this.href !== '#' && network !== 'mail' && network !== 'bookmark' ) {
-                        if ( _this.target === '_blank') {
-                            // Better than window.open() action.
-                            let link = document.createElement('a');
-                            link.href = _this.href;
-                            link.target = '_blank';
-                            link.id = 'nobs-temp';
-
-                            document.querySelector('body').prepend(link);
-                            document.getElementById('nobs-temp').click();
-                            document.getElementById('nobs-temp').remove();
-                            // window.open( _this.href );
-                        } else {
-                            document.location.href = _this.href;
-                        }
-                    } else {
-                        switch ( network ) {
-                            case 'bookmark':
-                                bookmark_it(_event);
-                                break;
-                            case 'mail':
-                                open_modal(_event);
-                                break;
-                            case 'print':
-                                if ( window.print ) {
-                                    window.print();
-                                }
-                                break;
-                            case 'shareapi':
-                                // Handled inline. Should be the count and async share without issue.
-                                break;
-                            default:
-                                console.log('Ooops');
-                        }
-                    }
-                };
-                xhrcount.open( 'GET', jsps.ajax_url + formatParams( to_send ) );
-                xhrcount.send();
-
-                return false;
-            });
+        let ids = [];
+        bars.forEach(function(bar) {
+            bar.setAttribute('data-nobs-counted', 'true');
+            let id = bar.getAttribute('data-post-id');
+            if ( ids.indexOf( id ) === -1 ) {
+                ids.push( id );
+            }
         });
-    }
+
+        let xhr = new XMLHttpRequest();
+
+        xhr.onload = function () {
+            if ( xhr.status < 200 || xhr.status >= 300 ) {
+                console.warn('Nobs: the counters request failed.');
+                return;
+            }
+
+            let res = null;
+            try {
+                res = JSON.parse( xhr.response );
+            } catch ( err ) {
+                return;
+            }
+
+            let map = res && res.success === true && res.data && typeof res.data[1] === 'object' && res.data[1] !== null ? res.data[1] : {};
+
+            bars.forEach(function(bar) {
+                nobs_render_counters( bar, map[ bar.getAttribute('data-post-id') ] || {} );
+            });
+        };
+
+        xhr.open( 'GET', jsps.ajax_url + formatParams( {
+            'action': 'jsps-get-counters',
+            'jsps-get-counters-nonce': jsps.getCountersNonce,
+            'ids': ids.join(',')
+        } ) );
+        xhr.send();
+    };
+
+    // Display the new count of a network, once the server confirmed it.
+    const nobs_update_after_click = function( post_id, network, new_count ) {
+        if ( ! new_count ) {
+            return;
+        }
+
+        nobs_bars_for_post( post_id ).forEach(function(bar) {
+            if ( ! bar.classList.contains('juiz_sps_counters') ) {
+                return;
+            }
+
+            let item = bar.querySelector('.juiz_sps_link_' + network);
+            if ( ! item ) {
+                return;
+            }
+
+            let counter = item.querySelector('.juiz_sps_counter');
+            let prev    = counter ? ( parseInt( counter.getAttribute('data-nobs-raw-count'), 10 ) || 0 ) : 0;
+
+            if ( ! counter ) {
+                counter = document.createElement('span');
+                counter.classList.add('juiz_sps_counter');
+                if ( bar.classList.contains('counters_total') ) {
+                    counter.classList.add('juiz_hidden_counter');
+                }
+                item.prepend( counter );
+            }
+
+            counter.setAttribute('data-nobs-raw-count', new_count );
+            counter.textContent = nobs_format_number( new_count );
+
+            let nb = bar.querySelector('.juiz_sps_total_number');
+            if ( nb ) {
+                let total = ( parseInt( nb.getAttribute('data-nobs-raw-count'), 10 ) || 0 ) + ( new_count - prev );
+                nb.setAttribute('data-nobs-raw-count', total );
+                nb.textContent = nobs_format_number( total );
+                bar.querySelectorAll('.juiz_sps_totalcount_item').forEach(function(el) {
+                    el.classList.toggle('juiz_sps_maybe_hidden_text', total === 0);
+                });
+            }
+        });
+    };
+
+    /**
+     * Count a click without delaying the share action.
+     * When the page is left (same tab link), sendBeacon is used: no answer needed.
+     * Else, fetch (keepalive) and display the new count once confirmed by the server.
+     *
+     * @since 2.4.0 POST, non blocking (was a GET blocking the share until answered).
+     */
+    const nobs_count_click = function( post_id, network, page_is_leaving ) {
+        if ( ! post_id || typeof jsps === 'undefined' ) {
+            return;
+        }
+
+        let body = new FormData();
+        body.append('action', 'jsps-click-count');
+        body.append('jsps-click-count-nonce', jsps.clickCountNonce);
+        body.append('id', post_id);
+        body.append('network', network);
+
+        if ( page_is_leaving && navigator.sendBeacon ) {
+            navigator.sendBeacon( jsps.ajax_url, body );
+            return;
+        }
+
+        if ( window.fetch ) {
+            fetch( jsps.ajax_url, { method: 'POST', body: body, credentials: 'same-origin', keepalive: true } )
+                .then(function(response) { return response.ok ? response.json() : null; })
+                .then(function(data) {
+                    if ( data && data.success === true ) {
+                        nobs_update_after_click( post_id, network, parseInt( data.data[2], 10 ) );
+                    }
+                })
+                .catch(function() {});
+        } else if ( navigator.sendBeacon ) {
+            navigator.sendBeacon( jsps.ajax_url, body );
+        }
+    };
+
+    /**
+     * Share API button, data comes from data-* attributes of the button.
+     * @since 2.4.0 Was an inline script printed for each post.
+     */
+    const nobs_share_api = function( btn ) {
+        if ( ! navigator.share ) {
+            return;
+        }
+
+        const canon = document.querySelector('link[rel=canonical]');
+
+        navigator.share({
+            title: btn.getAttribute('data-share-title') || document.title,
+            text: btn.getAttribute('data-share-text') || '',
+            url: btn.getAttribute('data-share-url') || ( canon !== null ? canon.href : document.location.href )
+        }).then(function() {
+            console.info('Nobs: Successful share');
+        }).catch(function(err) {
+            if ( err && err.name !== 'AbortError' ) {
+                console.warn('Nobs: Error sharing', err);
+            }
+        });
+    };
+
+    const nobs_reveal_share_api = function( root ) {
+        if ( ! navigator.share ) {
+            return;
+        }
+        ( root || document ).querySelectorAll('.juiz_sps_link_shareapi [data-share-title]').forEach(function(btn) {
+            btn.closest('.juiz_sps_link_shareapi').removeAttribute('style');
+        });
+    };
+
+    // Pinterest "pick an image" script, when the post has no featured image (or forced in settings).
+    // The URL comes from the server only (jsps.pinmarkletSrc), never from the markup: content authors can write data-* attributes.
+    const nobs_pinmarklet = function() {
+        let src = typeof jsps !== 'undefined' && jsps.pinmarkletSrc ? String( jsps.pinmarkletSrc ) : '';
+
+        if ( src.indexOf('https://') !== 0 ) {
+            return;
+        }
+
+        let script = document.createElement('script');
+        script.setAttribute('charset', 'UTF-8');
+        script.src = src + ( src.indexOf('?') === -1 ? '?' : '&' ) + 'r=' + Math.round( Math.random() * 99999999 );
+        document.body.appendChild( script );
+    };
+
+    /**
+     * One click listener for all the buttons (also the ones added later in the page).
+     * @since 2.4.0 Event delegation, the share link opens right away.
+     */
+    document.addEventListener('click', function(e) {
+        let btn = e.target && e.target.closest ? e.target.closest('.juiz_sps_item a, .juiz_sps_item button') : null;
+
+        // Programmatic clicks are not counted. isTrusted (not clientX): keyboard must work too.
+        if ( ! btn || ! e.isTrusted ) {
+            return;
+        }
+
+        let bar     = btn.closest('.juiz_sps_links');
+        let network = btn.getAttribute('data-nobs-key');
+
+        if ( ! bar || ! network ) {
+            return;
+        }
+
+        let post_id = bar.getAttribute('data-post-id');
+        let href    = btn.getAttribute('href');
+        let action  = null;
+
+        if ( network === 'mail' && typeof open_modal === 'function' ) {
+            action = function() { open_modal( e ); };
+        } else if ( network === 'bookmark' && typeof bookmark_it === 'function' ) {
+            action = function() { bookmark_it( e ); };
+        } else if ( network === 'print' ) {
+            action = function() { if ( window.print ) { window.print(); } };
+        } else if ( network === 'shareapi' ) {
+            action = function() { nobs_share_api( btn ); };
+        } else if ( network === 'pinterest' && btn.hasAttribute('data-nobs-pinmarklet') && typeof jsps !== 'undefined' && jsps.pinmarkletSrc ) {
+            action = function() { nobs_pinmarklet(); };
+        }
+
+        if ( action ) {
+            e.preventDefault();
+            nobs_count_click( post_id, network, false );
+            action();
+            return;
+        }
+
+        // A real link: let the browser open it now (no popup blocking), count in parallel.
+        let leaving = btn.tagName === 'A' && href && href.charAt(0) !== '#' && btn.target !== '_blank' && href.indexOf('mailto:') !== 0;
+        nobs_count_click( post_id, network, leaving );
+    });
+
+    // Non-blocking modal CSS: loaded as media="print", switched here (no inline onload handler, CSP friendly).
+    document.querySelectorAll('link[data-nobs-media]').forEach(function(link) {
+        link.media = link.getAttribute('data-nobs-media') || 'all';
+    });
+
+    nobs_load_counters();
+    nobs_reveal_share_api();
+
+    /**
+     * Public API, e.g. after an infinite scroll added new posts:
+     * `window.nobsShareButtons.refresh( container )`.
+     * @since 2.4.0
+     */
+    window.nobsShareButtons = {
+        refresh: function( root ) {
+            nobs_load_counters( root );
+            nobs_reveal_share_api( root );
+        }
+    };
 
     /**
      * 
      * E-mail button
      * 
      */
-    if ( document.querySelector('.juiz_sps_link_mail') ) {
+    {
 
         const getFocusableElements = function(container) {
             return Array.from(
@@ -344,7 +415,6 @@ document.addEventListener("DOMContentLoaded", function(event) {
             });
         }
 
-        const email_buttons = document.querySelectorAll('.juiz_sps_link_mail');
         open_modal = function(event) {
             
             event.preventDefault();

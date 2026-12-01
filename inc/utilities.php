@@ -159,6 +159,37 @@ if ( ! function_exists( 'jsps_get_all_registered_networks' ) ) {
 	}
 }
 
+if ( ! function_exists( 'jsps_get_pinmarklet_url' ) ) {
+	/**
+	 * URL of the Pinterest "pick an image" script. Given to the JS by the server only
+	 * (never read from the page markup, which content authors can write).
+	 *
+	 * @return (string) The https URL, or '' to disable it.
+	 *
+	 * @since  2.4.0
+	 */
+	function jsps_get_pinmarklet_url() {
+		static $url = null;
+
+		if ( null === $url ) {
+			/**
+			 * URL of the Pinterest "pick an image" script, used when the post has no featured image or when image sniffing is forced.
+			 * The `javascript:` link used before 2.4.0 was removed by `esc_url()`, making the button useless.
+			 *
+			 * @hook jsps_pinterest_pinmarklet_url
+			 *
+			 * @since  2.4.0 First version
+			 * @param  {string} $url=https://assets.pinterest.com/js/pinmarklet.js The script URL (https only). Return an empty string to only use the Pinterest page.
+			 * @return {string} The script URL.
+			 */
+			$url = (string) apply_filters( 'jsps_pinterest_pinmarklet_url', 'https://assets.pinterest.com/js/pinmarklet.js' );
+			$url = 'https' === wp_parse_url( $url, PHP_URL_SCHEME ) ? esc_url_raw( $url ) : '';
+		}
+
+		return $url;
+	}
+}
+
 if ( ! function_exists( 'juiz_sps_sanitize_network_order' ) ) {
 	/**
 	 * Keep only registered network slugs, in the given order, without duplicates.
@@ -301,7 +332,13 @@ if ( ! function_exists('jsps_get_excerpt') ) {
 		 */
 		$count = apply_filters( 'jsps_get_excerpt_letter_count', $count );
 		// Password protected posts never expose their excerpt.
-		$text  = post_password_required( $post ) ? '' : wordwrap( wp_strip_all_tags( $post->post_excerpt ), (int) $count, "***", true );
+		// Since 2.4.0, falls back to the post content when there is no manual excerpt.
+		$source = '';
+		if ( $post instanceof WP_Post && ! post_password_required( $post ) ) {
+			$source = '' !== trim( $post->post_excerpt ) ? $post->post_excerpt : strip_shortcodes( function_exists( 'excerpt_remove_blocks' ) ? excerpt_remove_blocks( $post->post_content ) : $post->post_content );
+			$source = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( $source ) ) );
+		}
+		$text  = wordwrap( $source, (int) $count, "***", true );
 		$tcut  = explode("***", $text);
 
 		/**

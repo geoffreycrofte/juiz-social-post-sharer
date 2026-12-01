@@ -26,6 +26,22 @@ function jsps_get_query_string( $key ) {
 }
 
 /**
+ * Same as {@see jsps_get_query_string()}, but reads POST first, then GET.
+ *
+ * @param  string $key The request key.
+ * @return string      The raw, unslashed value, or ''.
+ *
+ * @since  2.4.0
+ */
+function jsps_get_request_string( $key ) {
+	if ( isset( $_POST[ $key ] ) ) {
+		return is_scalar( $_POST[ $key ] ) ? (string) wp_unslash( $_POST[ $key ] ) : '';
+	}
+
+	return jsps_get_query_string( $key );
+}
+
+/**
  * Whether a post can be shared or counted: published, publicly viewable,
  * and not password protected. Prevents leaking private/draft titles and links.
  *
@@ -269,21 +285,28 @@ add_action( 'wp_ajax_nopriv_jsps-click-count', 'jsps_ajax_click_count' );
  *
  * @since  2.3.8
  */
-function jsps_get_post_counters( $post_id ) {
+function jsps_get_post_counters( $post_id, $networks = null ) {
 	$counters = get_post_meta( $post_id, '_jsps_counters', true );
 	$counters = is_array( $counters ) ? $counters : array();
+	$networks = null === $networks ? jsps_get_all_registered_networks() : $networks;
 
-	return array_map( 'intval', array_intersect_key( $counters, jsps_get_all_registered_networks() ) );
+	return array_map( 'intval', array_intersect_key( $counters, $networks ) );
 }
 
+/**
+ * Counts a click on a button. Accepts POST (sendBeacon / fetch, since 2.4.0) and GET (older cached JS).
+ *
+ * @since  2.4.0 Reads POST too.
+ * @since  2.0.0
+ */
 function jsps_ajax_click_count() {
 
-	if ( ! wp_verify_nonce( jsps_get_query_string( 'jsps-click-count-nonce' ), 'jsps-click-count' ) ) {
+	if ( ! wp_verify_nonce( jsps_get_request_string( 'jsps-click-count-nonce' ), 'jsps-click-count' ) ) {
 		wp_send_json_error( array( 1, 'Your session is expired. Sorry. Retry after reloading the page.' ) );
 	}
 
-	$post    = get_post( absint( jsps_get_query_string( 'id' ) ) );
-	$network = sanitize_key( jsps_get_query_string( 'network' ) );
+	$post    = get_post( absint( jsps_get_request_string( 'id' ) ) );
+	$network = sanitize_key( jsps_get_request_string( 'network' ) );
 
 	if ( ! jsps_is_shareable_post( $post ) ) {
 		wp_send_json_error( array( 2, 'Seems like the post ID you tried to share is not good.' ) );
@@ -309,6 +332,56 @@ function jsps_ajax_click_count() {
 }
 
 /**
+ * Counters of several posts at once: one posts query, one meta query (meta cache primed).
+ * Only shareable posts are returned.
+ *
+ * @param  string $raw_ids Comma separated post IDs.
+ * @return array           post ID => object of network => count.
+ *
+ * @since  2.4.0
+ */
+function jsps_get_posts_counters( $raw_ids ) {
+	/**
+	 * Maximum number of posts whose counters can be asked in one request.
+	 *
+	 * @hook jsps_counters_batch_max_ids
+	 *
+	 * @since  2.4.0 First version
+	 * @param  {int}  $max=50 Maximum number of post IDs.
+	 * @return {int}  The maximum number of post IDs.
+	 */
+	$max = max( 1, (int) apply_filters( 'jsps_counters_batch_max_ids', 50 ) );
+	$ids = array_slice( array_values( array_unique( array_filter( array_map( 'absint', explode( ',', $raw_ids ) ) ) ) ), 0, $max );
+
+	if ( empty( $ids ) ) {
+		return array();
+	}
+
+	$posts = get_posts( array(
+		'post__in'            => $ids,
+		'post_type'           => array_values( get_post_types( array( 'public' => true ) ) ),
+		'post_status'         => 'publish',
+		'has_password'        => false,
+		'posts_per_page'      => count( $ids ),
+		'orderby'             => 'post__in',
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+	) );
+
+	$networks = jsps_get_all_registered_networks();
+	$map      = array();
+
+	foreach ( $posts as $post ) {
+		if ( jsps_is_shareable_post( $post ) ) {
+			// Object: always a JSON object, even when empty.
+			$map[ $post->ID ] = (object) jsps_get_post_counters( $post->ID, $networks );
+		}
+	}
+
+	return $map;
+}
+
+/**
  * Front AJAX for getting the share counts
  *
  * @since  2.0.0
@@ -322,6 +395,11 @@ function jsps_ajax_get_counter() {
 
 	if ( ! wp_verify_nonce( jsps_get_query_string( 'jsps-get-counters-nonce' ), 'jsps-get-counters' ) ) {
 		wp_send_json_error( array( 1, esc_html__( 'Your session is expired. Sorry. Retry after reloading the page.', 'juiz-social-post-sharer' ) ) );
+	}
+
+	// Batch mode (2.4.0+): `ids=1,2,3` returns { "1": {…}, "2": {…} } in one request.
+	if ( '' !== jsps_get_query_string( 'ids' ) ) {
+		wp_send_json_success( array( 'Got Counters', jsps_get_posts_counters( jsps_get_query_string( 'ids' ) ) ) );
 	}
 
 	$post = get_post( absint( jsps_get_query_string( 'id' ) ) );

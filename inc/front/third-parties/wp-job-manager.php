@@ -8,6 +8,63 @@
  */
 
 /**
+ * Whether the WP Job Manager integration is active.
+ *
+ * @return (boolean)
+ * @since  2.4.0
+ */
+function jsps_wpjm_integration_enabled() {
+	/**
+	 * Enables the WP Job Manager integration: on single job listings, the buttons are printed
+	 * by the `single_job_listing_start` and `single_job_listing_end` WP Job Manager hooks
+	 * instead of the `the_content` filter.
+	 *
+	 * @hook jsps_wpjm_integration
+	 *
+	 * @since  2.4.0 First version
+	 * @param  {boolean} $enabled=true `false` to handle job listings like any other content.
+	 * @return {boolean}
+	 */
+	return class_exists( 'WP_Job_Manager' ) && apply_filters( 'jsps_wpjm_integration', true );
+}
+
+/**
+ * Whether WP Job Manager renders the current single job listing content (and fires its hooks).
+ * In that case, the `the_content` filter must not add the buttons: they would be printed twice.
+ *
+ * @return (boolean)
+ * @since  2.4.0
+ */
+function jsps_wpjm_handles_current_content() {
+	return jsps_wpjm_integration_enabled()
+		&& is_singular( 'job_listing' )
+		&& in_the_loop()
+		&& 'job_listing' === get_post_type()
+		&& ! ( post_password_required() && ! is_super_admin() );
+}
+
+/**
+ * Prints the buttons only once per job listing and position, whatever the hooks order.
+ *
+ * @param  (string) $position `start` or `end`.
+ * @return (boolean) `true` if they have not been printed yet.
+ * @since  2.4.0
+ */
+function jsps_wpjm_first_print( $position ) {
+	static $printed = array();
+
+	$key = get_the_ID() . '-' . $position;
+
+	if ( isset( $printed[ $key ] ) ) {
+		return false;
+	}
+
+	$printed[ $key ] = true;
+
+	return true;
+}
+
+/**
  * Manage the printing of the buttons to the WP Job Manager content before the content.
  *
  * @author Geoffrey Crofte
@@ -15,6 +72,10 @@
  * @return (string) The button printed if the right settings are applied.
  */
 function nobs_include_buttons_at_start() {
+
+	if ( ! jsps_wpjm_integration_enabled() || ! jsps_wpjm_first_print( 'start' ) ) {
+		return;
+	}
 
 	$juiz_sps_options = jsps_get_option();
 
@@ -68,6 +129,10 @@ add_action('single_job_listing_start', 'nobs_include_buttons_at_start');
  * @return (string) The button printed if the right settings are applied.
  */
 function nobs_include_buttons_at_end() {
+
+	if ( ! jsps_wpjm_integration_enabled() || ! jsps_wpjm_first_print( 'end' ) ) {
+		return;
+	}
 	$juiz_sps_options = jsps_get_option();
 
 	// Don't go further if the display for this CPT isn't activated.
