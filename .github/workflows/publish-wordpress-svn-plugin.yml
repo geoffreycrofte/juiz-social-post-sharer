@@ -12,7 +12,7 @@ jobs:
     steps:
       # 1. Checkout the code from the repository
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # 2. Run the WordPress Plugin Deploy action
       - name: WordPress Plugin Deploy
