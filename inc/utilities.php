@@ -498,10 +498,16 @@ if ( ! function_exists('jsps_get_network_html_icon') ) {
 		if ( $is_front && ! isset( $network_info['icon'] ) ) return;
 
 		$icon = '<i class="jsps-icon-' . esc_attr( $slug ) . '" role="presentation"></i>';
-		
-		if ( ! isset( $network_info['icon'] ) ) return $icon;
-			
-		if ( filter_var( $network_info['icon'], FILTER_VALIDATE_URL ) ) {
+
+		// Admin: core networks use their SVG icon (since 2.5.0), the icon font stays the fallback.
+		$own_icon = ! isset( $network_info['icon'] ) || 0 === strpos( (string) $network_info['icon'], JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/' );
+		$core_svg = ! $is_front && $own_icon && function_exists( 'jsps_get_admin_svg_icon' ) ? jsps_get_admin_svg_icon( $slug ) : '';
+
+		if ( '' !== $core_svg ) {
+			$icon = $core_svg;
+		} elseif ( ! isset( $network_info['icon'] ) ) {
+			return $icon;
+		} elseif ( filter_var( $network_info['icon'], FILTER_VALIDATE_URL ) ) {
 			$svg_file = jsps_get_remote_svg( $network_info['icon'] );
 
 			if ( '' === $svg_file ) {

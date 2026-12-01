@@ -303,6 +303,10 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 		$juiz_sps_hidden_name_class = ( isset( $juiz_sps_options['juiz_sps_hide_social_name'] ) && $juiz_sps_options['juiz_sps_hide_social_name'] == 1 ) ? ' juiz_sps_hide_name' : '';
 		$juiz_sps_compact_name_class = ( isset( $juiz_sps_options['juiz_sps_compact_display'] ) && $juiz_sps_options['juiz_sps_compact_display'] == 1 ) ? ' juiz_sps_compact' : '';
 		$container_classes .= ( intval( $counters ) == 1 ) ? ' juiz_sps_counters' : '';
+
+		// Icons rendering (since 2.5.0): SVG icons, or the legacy icon font.
+		$svg_icons          = 'svg' === jsps_get_icon_rendering_mode();
+		$container_classes .= $svg_icons ? ' jsps-svg-icons' : '';
 		$container_classes .= ( isset( $juiz_sps_options['juiz_sps_counter_option'] ) ) ? ' counters_' . $juiz_sps_options['juiz_sps_counter_option'] : ' counters_both';
 
 		// Other options.
@@ -698,7 +702,15 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 			 */
 			$item_content .= apply_filters( 'juiz_sps_code_before_icon', $code_before_icon );
 
-			$item_content .= '<span class="juiz_sps_icon jsps-' . esc_attr( $k ) . '">' . jsps_get_network_html_icon( $k, $v, true ) . '</span>';
+			// SVG mode: core icon, unless the network uses another icon (custom network, icon changed by a filter).
+			$own_icon  = ! isset( $v['icon'] ) || 0 === strpos( (string) $v['icon'], JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/' );
+			$core_svg  = $svg_icons && $own_icon ? jsps_get_svg_icon_markup( $k ) : '';
+			$icon_html = '' !== $core_svg
+				// Same filter as in jsps_get_network_html_icon() (documented in inc/utilities.php).
+				? apply_filters( 'jsps_get_network_html_icon', $core_svg, $k, $v, true )
+				: jsps_get_network_html_icon( $k, $v, true );
+
+			$item_content .= '<span class="juiz_sps_icon jsps-' . esc_attr( $k ) . '">' . $icon_html . '</span>';
 
 			/**
 			 * Adds code content between the .juiz_sps_icon and .juiz_sps_network_name elements.

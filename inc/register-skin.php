@@ -28,6 +28,7 @@ function jsps_get_core_skins( $core_skins = array() ) {
  	 * @param  {string} cskins.slug.demo_url_2x      The image used for the option in admin.
  	 * @param  {boolean} cskins.slug.support_compact Does it have compact mode (tinier verion) support. 
  	 * @param  {boolean} cskins.slug.support_hidden_name Does it have hidden name support. 
+ 	 * @param  {boolean} cskins.slug.support_svg_icons Does it style SVG icons (`.jsps-svg-icons` container, `svg.jsps-svg` icons)? Since 2.5.0.
  	 *
  	 * @return {array}                    The list of Core Skins.
 	 */
@@ -63,6 +64,7 @@ function jsps_get_custom_skins( $custom_skins = array() ) {
  	 * @param  {string} cskins.slug.demo_url    The image of the demo to display it in the admin.
  	 * @param  {string} cskins.slug.demo_url_2x      The image used for the option in admin.
  	 * @param  {boolean} cskins.slug.support_compact Does it have compact mode (tinier verion) support. 
+ 	 * @param  {boolean} cskins.slug.support_svg_icons Does it style SVG icons? With the "Automatic" icons option, skins without it keep the icon font. Since 2.5.0. Skins in a theme folder declare it with an `Icons: svg` line in the comment header of their CSS file.
  	 *
  	 * @return {array}                          The list of Core Skins.
 	 */

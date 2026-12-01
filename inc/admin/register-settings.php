@@ -84,6 +84,7 @@ function jsps_get_initial_settings() {
  	 * @param  {string}  opts.juiz_sps_mail_body            - Body of mail to be sent.
  	 * @param  {int}     opts.juiz_sps_force_pinterest_snif - Force use JS for Pinterest button.
  	 * @param  {string}  opts.juiz_sps_assets_loading       - `auto` (only where buttons are displayed) or `always`. Since 2.4.0.
+ 	 * @param  {string}  opts.juiz_sps_icon_rendering       - `auto` (SVG if the skin supports it), `svg` or `font`. Since 2.5.0.
  	 * @param  {array}   opts.juiz_sps_colors               - Array of colors for future use.
  	 * @param  {string}  opts.juiz_sps_colors.bg_color      - A normal background color.
  	 * @param  {string}  opts.juiz_sps_colors.bg_hcolor     - A hover background color.
@@ -112,6 +113,7 @@ function jsps_get_initial_settings() {
 				'juiz_sps_mail_body'		=> __( 'Hi, I found this information for you : "%%title%%"! This is the direct link: %%permalink%% Have a nice day :)', 'juiz-social-post-sharer' ),
 				'juiz_sps_force_pinterest_snif' => 0,
 				'juiz_sps_assets_loading'	=> 'auto', // since 2.4.0, new installs only
+				'juiz_sps_icon_rendering'	=> 'auto', // since 2.5.0, new installs only
 				'juiz_sps_colors' 			=> array(
 					'bg_color'   => '', 
 					'bg_hcolor'  => '', 

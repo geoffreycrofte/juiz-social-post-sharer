@@ -827,8 +827,16 @@ td .jsps-shop-promotion:first-child {
 	transition: all .275s;
 }
 
+/* Core networks SVG icons (since 2.5.0): same size as the former font glyphs */
+.jsps-svg-icon svg.jsps-svg {
+	width: 1em;
+	height: 1em;
+	fill: currentColor;
+	vertical-align: -0.125em;
+}
+
 /* For custom network with image */
-.jsps_demo_icon i svg {
+.jsps_demo_icon i svg:not(.jsps-svg) {
 	width: calc(1em - 4px);
 	height: calc(1em - 4px);
 }

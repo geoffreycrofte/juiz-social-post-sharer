@@ -457,3 +457,16 @@ Version: Styles v6 (Design and CSS by Fandia - http://fandia.w.pw)
 .juiz_sps_links .juiz_sps_item[style*="--jsps-custom-color"] .juiz_sps_button:focus {
 	background-color: var(--jsps-custom-color);
 }
+
+/* SVG icons (since 2.5.0), see the "How to display the icons?" option. The icon font isn't downloaded then. */
+.juiz_sps_links.jsps-svg-icons .juiz_sps_icon::before {
+	content: none;
+}
+
+.juiz_sps_links.jsps-svg-icons .juiz_sps_icon svg.jsps-svg {
+	width: 1em;
+	height: 1em;
+	fill: currentColor;
+	flex-shrink: 0;
+	filter: drop-shadow(1px 1px 1px rgba(0,0,0,.35));
+}

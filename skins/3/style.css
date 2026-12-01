@@ -319,3 +319,15 @@ Version: Styles v3 - Blue Metro Style
 		visibility: hidden;
 	}
 }
+
+/* SVG icons (since 2.5.0), see the "How to display the icons?" option. The icon font isn't downloaded then. */
+.juiz_sps_links.jsps-svg-icons .juiz_sps_icon::before {
+	content: none;
+}
+
+.juiz_sps_links.jsps-svg-icons .juiz_sps_icon svg.jsps-svg {
+	width: 1em;
+	height: 1em;
+	fill: currentColor;
+	flex-shrink: 0;
+}
