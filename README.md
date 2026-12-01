@@ -6,7 +6,7 @@
 * **Tags:** social, buttons, twitter, facebook, digg, mix, linkedin, pinterest, viadeo, weibo, vkontakte, yummly, pocket, whatsapp, diigo, post, evernote, tumblr, reddit, share, sharing, shareAPI, WP Job Manager
 * **Requires at least:** 4.6
 * **Tested up to:** 6.9.1
-* **Stable tag:** 2.4.0
+* **Stable tag:** 2.5.0
 * **License:** [GPLv2 or later](https://www.gnu.org/licenses/gpl-2.0.html) 
 
 **Juiz Social Post Sharer** is now **Nobs • Share Buttons**.
@@ -205,6 +205,18 @@ Find my plugins at <a href="http://profiles.wordpress.org/creativejuiz/">http://
 
 
 ## Changelog
+
+### 2.5.0
+* **SVG icons** for all the networks, in all the core skins (Settings › Advanced settings › "How to display the icons?")
+ * Sharper at any size, and the icon font is no longer downloaded. Same optical size and colors as the icon font: icons use `fill="currentColor"`, so your color customizations still apply.
+ * Each icon is printed once per page, then reused (`<symbol>` / `<use>`): lighter archive pages.
+ * Icons are hidden from screen readers (`aria-hidden`, `focusable="false"`), the button keeps its accessible name. (accessibility)
+ * **"Automatic" is the default for new installs**: SVG icons with core skins and custom skins declaring the support, icon font otherwise. **Existing sites keep the icon font** until they switch.
+ * Custom skins: declare the support with `'support_svg_icons' => true` (`jsps_register_custom_skin` filter), or an `Icons: svg` line in the comment header of the CSS file of a theme skin. Style `.jsps-svg-icons .juiz_sps_icon svg.jsps-svg`. The icon font stays available for skins built on it.
+ * New filters: `jsps_icon_rendering_mode`, `jsps_core_svg_icon` (replace any icon by your own SVG), `jsps_svg_icon_delivery` (`inline` if a cache or a script removes some buttons bars from the page).
+ * Brand icons from Simple Icons (CC0). Diigo, Email, Print, Bookmark and Share keep the original Nobs icons.
+ * The networks list of the settings page and its modals use the SVG icons too: the icon font is no longer loaded in the administration.
+* **Performance**: the Skin Shop API client is now only loaded in the administration, with stricter remote requests (timeout, size limit, HTTP status check).
 
 ### 2.4.0
 * **Icons and colors for the networks added in 2.3.6**: Bluesky, Mastodon, Telegram, Gmail, Flipboard, Wykop and Hatena no longer show an empty icon. SVG icons (`fill="currentColor"`, from Simple Icons, CC0) and brand colors adjusted to a 4.5:1 contrast ratio (WCAG AA), in all the skins.

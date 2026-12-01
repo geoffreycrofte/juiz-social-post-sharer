@@ -78,10 +78,10 @@ class Nobs_License_Manager_Client {
 
 			// Check for updates (for themes or plugins)
 			// pre_set_site_transient_update_themes or pre_set_site_transient_update_plugins
-			add_filter( 'pre_set_site_transient_update_' . $type . 's', array( $this, 'check_for_update' ) );
+			add_filter( 'pre_set_site_transient_update_' . $this->type . 's', array( $this, 'check_for_update' ) );
 
 			// Showing plugin information
-			if ( $type == 'plugin') {
+			if ( $this->type == 'plugin') {
 				add_filter( 'plugins_api', array( $this, 'plugins_api_handler' ), 10, 3 );
 			}
 		}
@@ -251,12 +251,12 @@ class Nobs_License_Manager_Client {
 		// Append parameters for GET request
 		$url .= '?' . http_build_query( $params );
 	 
-		// Send the request
-		$response = wp_remote_get( $url );
-		if ( is_wp_error( $response ) ) {
+		// Send the request (since 2.5.0: safe URL checks, timeout, size limit, HTTP 200 required).
+		$response = wp_safe_remote_get( $url, array( 'timeout' => 5, 'limit_response_size' => 512000 ) );
+		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
 			return false;
 		}
-			 
+
 		$response_body = wp_remote_retrieve_body( $response );
 		$result = json_decode( $response_body );
 		 

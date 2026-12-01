@@ -18,6 +18,7 @@ function jsps_register_core_skins( $core_skins ) {
 		'demo_url_2x' => JUIZ_SPS_PLUGIN_URL . 'skins/1/demo@2x.png',
 		'support_compact' => false,
 		'support_hidden_name' => true,
+		'support_svg_icons' => true, // since 2.5.0
 	);
 
 	$core_skins['2'] = array(
@@ -25,6 +26,7 @@ function jsps_register_core_skins( $core_skins ) {
 		'demo_url_2x' => JUIZ_SPS_PLUGIN_URL . 'skins/2/demo@2x.png',
 		'support_compact' => false,
 		'support_hidden_name' => true,
+		'support_svg_icons' => true, // since 2.5.0
 	);
 
 	$core_skins['3'] = array(
@@ -32,6 +34,7 @@ function jsps_register_core_skins( $core_skins ) {
 		'demo_url_2x' => JUIZ_SPS_PLUGIN_URL . 'skins/3/demo@2x.png',
 		'support_compact' => true,
 		'support_hidden_name' => true,
+		'support_svg_icons' => true, // since 2.5.0
 	);
 
 	$core_skins['4'] = array(
@@ -39,6 +42,7 @@ function jsps_register_core_skins( $core_skins ) {
 		'demo_url_2x' => JUIZ_SPS_PLUGIN_URL . 'skins/4/demo@2x.png',
 		'support_compact' => true,
 		'support_hidden_name' => true,
+		'support_svg_icons' => true, // since 2.5.0
 	);
 
 	$core_skins['5'] = array(
@@ -48,6 +52,7 @@ function jsps_register_core_skins( $core_skins ) {
 		'demo_url_2x' => JUIZ_SPS_PLUGIN_URL . 'skins/5/demo@2x.png',
 		'support_compact' => true,
 		'support_hidden_name' => true,
+		'support_svg_icons' => true, // since 2.5.0
 	);
 
 	$core_skins['6'] = array(
@@ -57,6 +62,7 @@ function jsps_register_core_skins( $core_skins ) {
 		'demo_url_2x' => JUIZ_SPS_PLUGIN_URL . 'skins/6/demo@2x.png',
 		'support_compact' => true,
 		'support_hidden_name' => true,
+		'support_svg_icons' => true, // since 2.5.0
 	);
 
 	$core_skins['7'] = array(
@@ -64,6 +70,7 @@ function jsps_register_core_skins( $core_skins ) {
 		'demo_url_2x' => JUIZ_SPS_PLUGIN_URL . 'skins/7/demo@2x.png',
 		'support_compact' => true,
 		'support_hidden_name' => true,
+		'support_svg_icons' => true, // since 2.5.0
 	);
 
 	$core_skins['8'] = array(
@@ -71,6 +78,7 @@ function jsps_register_core_skins( $core_skins ) {
 		'demo_url_2x' => JUIZ_SPS_PLUGIN_URL . 'skins/8/demo@2x.png',
 		'support_compact' => true,
 		'support_hidden_name' => true,
+		'support_svg_icons' => true, // since 2.5.0
 	);
 
 	/**
@@ -130,8 +138,9 @@ function jsps_register_current_template_skins( $custom_skins ) {
 			// If we find the styles.css file here, don't dive deeper.
 			if ( file_exists( get_template_directory() . '/' . $folder_name . '/styles.css') ) {
 				$skins[0] = array(
-					'css' => get_template_directory_uri() . '/' . $folder_name . '/' . $css,
-					'img' => get_template_directory_uri() . '/' . $folder_name . '/' . $img,
+					'css'  => get_template_directory_uri() . '/' . $folder_name . '/' . $css,
+					'img'  => get_template_directory_uri() . '/' . $folder_name . '/' . $img,
+					'path' => get_template_directory() . '/' . $folder_name . '/' . $css,
 				);
 				break;
 			}
@@ -149,8 +158,9 @@ function jsps_register_current_template_skins( $custom_skins ) {
 
 					if ( file_exists( get_template_directory() . $cssfilename ) ) {
 						$skins[ $fileinfo->getFilename() ] = array(
-							'css' => get_template_directory_uri() . $cssfilename,
-							'img' => get_template_directory_uri() . $imgfilename
+							'css'  => get_template_directory_uri() . $cssfilename,
+							'img'  => get_template_directory_uri() . $imgfilename,
+							'path' => get_template_directory() . $cssfilename,
 						);
 					}
 				}
@@ -207,6 +217,8 @@ function jsps_register_current_template_skins( $custom_skins ) {
 			'author'     => esc_html( $auth ),
 			'author_url' => $authurl,
 			'css_url'    => $files['css'],
+			// Since 2.5.0: a "Icons: svg" line in the CSS comment header declares the SVG icons support.
+			'support_svg_icons' => isset( $files['path'] ) && is_readable( $files['path'] ) && 'svg' === strtolower( trim( implode( '', get_file_data( $files['path'], array( 'icons' => 'Icons' ) ) ) ) ),
 			'demo_url'   => $files['img'],
 		);
 	}

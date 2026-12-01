@@ -78,6 +78,7 @@ function add_juiz_sps_plugin_options() {
 	add_settings_field( 'juiz_sps_counter', __( 'Display counter of sharing?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'uses JavaScript', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_counter', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced' );
 	add_settings_field( 'juiz_sps_counter_option', __( 'For this counter, you want to display:', 'juiz-social-post-sharer' ), 'juiz_sps_setting_radio_counter_option', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced' );
 	add_settings_field( 'juiz_sps_use_css', __( 'Use your own CSS file(s)?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'This option will make the plugin not loading the modal, or skin CSS file anymore. Good if you have a piece of CSS in your style.css Theme file.', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_use_css', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced' );
+	add_settings_field( 'juiz_sps_icon_rendering', __( 'How to display the icons?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'SVG icons are sharper and lighter. Keep the icon font if your theme or your custom skin styles the icons of the font.', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_icon_rendering', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced' );
 	add_settings_field( 'juiz_sps_assets_loading', __( 'Where to load the plugin CSS & JS files?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'Loading them only where buttons are displayed makes the other pages lighter. If your theme displays buttons from a template file, it will still work, but the buttons style may load a bit later.', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_assets_loading', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced' );
 	add_settings_field( 'juiz_sps_temp_submit_3', get_submit_button( __( 'Save Changes' ), 'primary' ), '__return_empty_string', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced' );
 
@@ -180,6 +181,9 @@ function juiz_sps_sanitize( $options ) {
 
 	// new options (2.0.0)
 	$newoptions['juiz_sps_css_files'] = isset( $options['juiz_sps_css_files'] ) && in_array( $options['juiz_sps_css_files'], array( 'both', 'nope', 'buttons', 'modal' ) ) ? $options['juiz_sps_css_files'] : 'nope';
+
+	// new options (2.5.0) - Existing sites without the value keep the icon font.
+	$newoptions['juiz_sps_icon_rendering'] = isset( $options['juiz_sps_icon_rendering'] ) && in_array( $options['juiz_sps_icon_rendering'], array( 'auto', 'svg', 'font' ), true ) ? $options['juiz_sps_icon_rendering'] : 'font';
 
 	// new options (2.4.0) - Existing sites without the value keep the previous behavior (always).
 	$newoptions['juiz_sps_assets_loading'] = isset( $options['juiz_sps_assets_loading'] ) && in_array( $options['juiz_sps_assets_loading'], array( 'always', 'auto' ), true ) ? $options['juiz_sps_assets_loading'] : 'always';
@@ -683,6 +687,29 @@ function juiz_sps_setting_radio_use_css() {
 
 			<input id="jsps_css_file_both" value="both" name="' . JUIZ_SPS_SETTING_NAME . '[juiz_sps_css_files]" type="radio" ' . $both . ' />
 			<label for="jsps_css_file_both">' . __( 'for both (Ninja!)', 'juiz-social-post-sharer' ) . '</label>';
+}
+}
+
+// Radio fields for the icons rendering mode (since 2.5.0).
+if ( ! function_exists( 'juiz_sps_setting_radio_icon_rendering' ) ) {
+function juiz_sps_setting_radio_icon_rendering() {
+	$options = jsps_get_option();
+	$mode    = is_array( $options ) && isset( $options['juiz_sps_icon_rendering'] ) && in_array( $options['juiz_sps_icon_rendering'], array( 'auto', 'svg', 'font' ), true ) ? $options['juiz_sps_icon_rendering'] : 'font';
+	$choices = array(
+		'auto' => __( 'Automatic: SVG icons when the skin supports them (recommended)', 'juiz-social-post-sharer' ),
+		'svg'  => __( 'Always SVG icons', 'juiz-social-post-sharer' ),
+		'font' => __( 'Icon font (legacy)', 'juiz-social-post-sharer' ),
+	);
+
+	echo '<fieldset>
+			<legend class="screen-reader-text">' . esc_html__( 'How to display the icons?', 'juiz-social-post-sharer' ) . '</legend>';
+
+	foreach ( $choices as $value => $label ) {
+		echo '<p class="juiz_sps_options_p"><input id="jsps_icon_rendering_' . esc_attr( $value ) . '" value="' . esc_attr( $value ) . '" name="' . esc_attr( JUIZ_SPS_SETTING_NAME ) . '[juiz_sps_icon_rendering]" type="radio" ' . checked( $mode, $value, false ) . ' />
+			<label for="jsps_icon_rendering_' . esc_attr( $value ) . '">' . esc_html( $label ) . '</label></p>';
+	}
+
+	echo '</fieldset>';
 }
 }
 
