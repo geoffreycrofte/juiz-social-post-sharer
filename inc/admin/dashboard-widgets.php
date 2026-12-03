@@ -9,11 +9,10 @@
 
 if ( ! function_exists( 'jsps_get_most_shared_posts' ) ) {
 	/**
-	 * The most shared posts, from the share counters (`_jsps_counters` post meta).
+	 * The most shared posts, from the share totals (`_jsps_total_shares` post meta, see inc/counters.php).
 	 *
-	 * Counters are stored as a serialized array per post, so totals can't be sorted in SQL:
-	 * one query reads the counters of the published public posts, totals are computed here,
-	 * and the result is cached in a transient.
+	 * Two queries (the top posts, the sum of all the shares) of the published public posts,
+	 * cached in a transient.
 	 *
 	 * @return (array) `posts`: array of `post_id => total` (most shared first), `total`: all the counted shares.
 	 *
@@ -30,35 +29,6 @@ if ( ! function_exists( 'jsps_get_most_shared_posts' ) ) {
 
 		global $wpdb;
 
-		$post_types = array_values( get_post_types( array( 'public' => true ) ) );
-		$in         = implode( ', ', array_fill( 0, count( $post_types ), '%s' ) );
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $in only holds placeholders.
-		$rows = $wpdb->get_results( $wpdb->prepare( "SELECT pm.post_id, pm.meta_value FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = '_jsps_counters' AND p.post_status = 'publish' AND p.post_password = '' AND p.post_type IN ( $in )", $post_types ) );
-
-		$totals = array();
-		$total  = 0;
-
-		foreach ( (array) $rows as $row ) {
-			$counters = is_serialized( $row->meta_value ) ? @unserialize( $row->meta_value, array( 'allowed_classes' => false ) ) : false; // phpcs:ignore
-
-			if ( ! is_array( $counters ) ) {
-				continue;
-			}
-
-			$sum = 0;
-			foreach ( $counters as $count ) {
-				$sum += max( 0, (int) $count );
-			}
-
-			if ( $sum > 0 ) {
-				$totals[ (int) $row->post_id ] = $sum;
-				$total += $sum;
-			}
-		}
-
-		arsort( $totals );
-
 		/**
 		 * Number of posts listed in the "Most shared posts" dashboard widget.
 		 *
@@ -70,8 +40,23 @@ if ( ! function_exists( 'jsps_get_most_shared_posts' ) ) {
 		 */
 		$max = max( 1, (int) apply_filters( 'jsps_dashboard_widget_max_posts', 10 ) );
 
+		$post_types = array_values( get_post_types( array( 'public' => true ) ) );
+		$in         = implode( ', ', array_fill( 0, count( $post_types ), '%s' ) );
+		$from       = "FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE pm.meta_key = %s AND p.post_status = 'publish' AND p.post_password = '' AND p.post_type IN ( $in ) AND CAST( pm.meta_value AS UNSIGNED ) > 0";
+		$args       = array_merge( array( JSPS_TOTAL_SHARES_META ), $post_types );
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $from only holds placeholders and table names.
+		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT pm.post_id, CAST( pm.meta_value AS UNSIGNED ) AS total $from ORDER BY total DESC, p.post_date DESC LIMIT %d", array_merge( $args, array( $max ) ) ) );
+		$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT SUM( CAST( pm.meta_value AS UNSIGNED ) ) $from", $args ) );
+		// phpcs:enable
+
+		$posts = array();
+		foreach ( (array) $rows as $row ) {
+			$posts[ (int) $row->post_id ] = (int) $row->total;
+		}
+
 		$result = array(
-			'posts' => array_slice( $totals, 0, $max, true ),
+			'posts' => $posts,
 			'total' => $total,
 		);
 

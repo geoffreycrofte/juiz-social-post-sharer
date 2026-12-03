@@ -18,6 +18,12 @@ delete_transient( 'juiz-social-post-sharer-changelog' );
 delete_transient( 'jsps-most-shared-posts' );
 
 /**
+ * Cleans the share totals (computed from the counters, which are kept).
+ */
+delete_post_meta_by_key( '_jsps_total_shares' );
+delete_option( 'jsps_share_totals_ready' );
+
+/**
  * Cleans user options.
  */
 $users = get_users(array(
