@@ -355,7 +355,6 @@ function juiz_sps_setting_checkbox_network_selection() {
 						'38' => 'Buffer',
 						'35' => 'Instagram',
 						'36' => 'Plurk',
-						'39' => 'Telegram',
 						'34' => 'Yummly'
 					);
 

@@ -455,6 +455,36 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 					$api_link = 'https://www.facebook.com/sharer.php?u=' . urlencode( $url );
 					break;
 
+				case 'messenger' :
+					/**
+					 * The ID of a Facebook app, used by the Messenger button.
+					 * Without it, the button opens the Messenger app (mobile devices only).
+					 * With it, the button opens the Messenger share dialog, on computers too.
+					 *
+					 * @hook jsps_facebook_app_id
+					 *
+					 * @since  2.6.0 First version
+					 * @param  {string} $app_id='' The Facebook app ID.
+					 * @return {string} The Facebook app ID.
+					 */
+					$fb_app_id = preg_replace( '/\D/', '', (string) apply_filters( 'jsps_facebook_app_id', '' ) );
+					$api_link  = '' !== $fb_app_id
+						? 'https://www.facebook.com/dialog/send?app_id=' . $fb_app_id . '&amp;link=' . urlencode( $url ) . '&amp;redirect_uri=' . urlencode( $url )
+						: 'fb-messenger://share/?link=' . urlencode( $url );
+					break;
+
+				case 'line' :
+					$api_link = 'https://social-plugins.line.me/lineit/share?url=' . urlencode( $url );
+					break;
+
+				case 'teams' :
+					$api_link = 'https://teams.microsoft.com/share?href=' . urlencode( $url ) . '&amp;msgText=' . $text;
+					break;
+
+				case 'xing' :
+					$api_link = 'https://www.xing.com/spi/shares/new?url=' . urlencode( $url );
+					break;
+
 				case 'pinterest' :
 					if ( $image != '' && $force_pinterest_snif == 0 ) {
 						$api_link = 'https://pinterest.com/pin/create/bookmarklet/?url=' . urlencode( $url ) . '&amp;media=' . urlencode( $image[0] );
@@ -682,7 +712,9 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 
 			$btn_el = '';
 			if ( $button === 'a' ) {
-				$btn_el = 'a href="' . esc_url( $api_link ) . '" ' . $rel_nofollow . ' ' . $juiz_sps_target_link;
+				// The Messenger app link (since 2.6.0) uses its own protocol, allowed for this link only.
+				$protocols = 'messenger' === $k ? array_merge( wp_allowed_protocols(), array( 'fb-messenger' ) ) : null;
+				$btn_el    = 'a href="' . esc_url( $api_link, $protocols ) . '" ' . $rel_nofollow . ' ' . $juiz_sps_target_link;
 			} elseif ( $button === 'button' ) {
 				$btn_el = 'button type="button" data-api-link="' . esc_url( $api_link ) . '"';
 			} else {
