@@ -215,71 +215,34 @@ Find my plugins at <a href="http://profiles.wordpress.org/creativejuiz/">http://
 * New filters: `jsps_dashboard_widget_max_posts`, `jsps_dashboard_widget_cache_duration`, `jsps_dashboard_widget_capability`, `jsps_edit_counters_capability`, `jsps_facebook_app_id`.
 
 ### 2.5.0
-* **SVG icons** for all the networks, in all the core skins (Settings › Advanced settings › "How to display the icons?")
- * Sharper at any size, and the icon font is no longer downloaded. Same optical size and colors as the icon font: icons use `fill="currentColor"`, so your color customizations still apply.
- * Each icon is printed once per page, then reused (`<symbol>` / `<use>`): lighter archive pages.
- * Icons are hidden from screen readers (`aria-hidden`, `focusable="false"`), the button keeps its accessible name. (accessibility)
- * **"Automatic" is the default for new installs**: SVG icons with core skins and custom skins declaring the support, icon font otherwise. **Existing sites keep the icon font** until they switch.
- * Custom skins: declare the support with `'support_svg_icons' => true` (`jsps_register_custom_skin` filter), or an `Icons: svg` line in the comment header of the CSS file of a theme skin. Style `.jsps-svg-icons .juiz_sps_icon svg.jsps-svg`. The icon font stays available for skins built on it.
- * New filters: `jsps_icon_rendering_mode`, `jsps_core_svg_icon` (replace any icon by your own SVG), `jsps_svg_icon_delivery` (`inline` if a cache or a script removes some buttons bars from the page).
- * Brand icons from Simple Icons (CC0). Diigo, Email, Print, Bookmark and Share keep the original Nobs icons.
- * The networks list of the settings page and its modals use the SVG icons too: the icon font is no longer loaded in the administration.
-* **Performance**: the Skin Shop API client is now only loaded in the administration, with stricter remote requests (timeout, size limit, HTTP status check).
+* **SVG icons** for all the networks (Settings › Advanced settings › "How to display the icons?"): sharper, lighter, and the icon font is no longer loaded.
+ * Default for new installs. Existing sites keep the icon font until they switch.
+ * Custom skins can declare their support with `support_svg_icons`.
+ * New filters: `jsps_icon_rendering_mode`, `jsps_core_svg_icon`, `jsps_svg_icon_delivery`.
+* The settings page uses the SVG icons too.
+* Performance: the Skin Shop API client is only loaded in the administration.
 
 ### 2.4.0
-* **Icons and colors for the networks added in 2.3.6**: Bluesky, Mastodon, Telegram, Gmail, Flipboard, Wykop and Hatena no longer show an empty icon. SVG icons (`fill="currentColor"`, from Simple Icons, CC0) and brand colors adjusted to a 4.5:1 contrast ratio (WCAG AA), in all the skins.
- * Skins 1, 2 and 6 now also use the color given by custom networks (`color` / `hcolor`), like skins 5, 7 and 8 already did.
- * The icon, colors and name of a network now always come from the plugin code: saving the settings no longer freezes them (only the visibility is stored).
- * "Haneta" is renamed "Hatena" (Hatena Bookmark), and its link now uses HTTPS.
-* **New option: load CSS & JS only where buttons are displayed** (Settings › Advanced settings)
- * Default for new installs. Existing sites keep loading them on every page until they switch.
- * Detected: automatic display, shortcodes and blocks in the displayed posts, WP Job Manager listings. Buttons printed by a theme template (`juiz_sps()`) still work, their CSS is then loaded in the footer: use the new `jsps_load_assets` filter to load it in the head on those templates.
- * The theme folder is no longer scanned on every page view when a core skin is used.
-* **Faster counters**
- * One request for all the buttons bars of the page (was one per bar), with a batch endpoint (`ids` parameter, filter `jsps_counters_batch_max_ids`).
- * Clicking a button opens the share link right away: the click is counted in the background (`sendBeacon`/`fetch`) instead of delaying the share. Fixes the share windows sometimes blocked as popups.
- * The previous GET endpoints still work for pages cached with the old script.
- * New `window.nobsShareButtons.refresh( container )` to load counters for buttons added later (infinite scroll).
-* **Content Security Policy friendly**: the Share API button no longer prints an inline script (data attributes, new `jsps_share_api_data` filter), and the modal CSS no longer uses an inline `onload` handler.
+* **Icons and colors** for Bluesky, Mastodon, Telegram, Gmail, Flipboard, Wykop and Hatena (formerly "Haneta").
+* **New option**: load CSS & JS only where buttons are displayed (Settings › Advanced settings). Default for new installs.
+* **Faster counters**: one request per page, and clicks are counted in the background (no more blocked popups).
+* **Content Security Policy friendly**: no more inline scripts.
 * **Bug fixes**
- * Pinterest button (no featured image or "force sniffing" option) did nothing: the `javascript:` link was removed by WordPress. It now loads the Pinterest image picker (filter `jsps_pinterest_pinmarklet_url`), or opens Pinterest without JavaScript.
- * Share API button on archive pages shared the first post's title and the archive URL. It now shares its own post.
- * On archive pages, counters were updated on every bar after a click. Now only the bars of the shared post.
- * Buttons texts could appear inside auto-generated excerpts (widgets, related posts…).
- * Buttons could be printed twice on WP Job Manager listings depending on the plugins load order (filter `jsps_wpjm_integration` to disable the integration).
- * PHP warnings when buttons are printed without a current post (404 page…). The current page is then shared, or nothing is printed for template calls (filter `jsps_render_without_post`).
- * Share texts used "…" as description when the post had no manual excerpt: the beginning of the content is now used.
- * The Pinterest image URL is now properly encoded.
-* **New filters**: `jsps_load_assets`, `jsps_counters_batch_max_ids`, `jsps_share_api_data`, `jsps_pinterest_pinmarklet_url`, `jsps_render_without_post`, `jsps_wpjm_integration`, `jsps_require_main_loop` (only print buttons in the main loop). See the [hooks documentation](https://sharebuttons.social/doc/).
+ * Pinterest button did nothing on posts without a featured image.
+ * Share API button and counters used the wrong post on archive pages.
+ * Buttons texts in auto-generated excerpts, buttons printed twice on WP Job Manager listings, PHP warnings on 404 pages.
+* New filters: `jsps_load_assets`, `jsps_counters_batch_max_ids`, `jsps_share_api_data`, `jsps_pinterest_pinmarklet_url`, `jsps_render_without_post`, `jsps_wpjm_integration`, `jsps_require_main_loop`.
 
 ### 2.3.8
 **Security release. Please update.**
 
-* **Security fix (VC-CVD-02155):** Mail header injection in the "Share by email" feature. An unauthenticated visitor could inject `Bcc`, `Cc`, `From` or `Reply-To` headers through the sender name field of the `jsps-email-friend` AJAX endpoint, and use the website to send messages to arbitrary recipients. Reported through VulnCheck's coordinated vulnerability disclosure program, thank you!
- * Mail headers are now built from fixed header names only, and the sender name is stripped of any header or address delimiter.
- * Emails are sent from the website's own address: the visitor's address is used as `Reply-To` (no more sender spoofing) and is shown in the message.
- * Maximum 5 recipients per email (filter `jsps_email_max_recipients`), and maximum 10 emails per hour per visitor (filters `jsps_email_rate_limit` and `jsps_email_rate_limit_window`).
- * Only published, public and non password protected posts can be shared by email (draft and private post titles could be sent before).
-* **Security hardening** (found during an internal audit following the report above)
- * Share counters: only registered networks and public posts can be counted. Prevents anyone from adding arbitrary data to the posts' meta.
- * Password protected posts no longer leak their excerpt or content in share links (Weibo, Diigo, Evernote, Share API, custom networks).
- * Settings: the networks list is rebuilt from the registered networks when saved. Custom network icons given as URL are only read from `http(s)` URLs or from `.svg` files inside `wp-content`, are cleaned from scripts, and are now cached instead of being downloaded on every page view.
- * Skin shop (admin): data received from the API is now escaped.
- * Admin AJAX actions now check the user's capabilities and are no longer reachable by logged-out visitors.
- * The hidden "reset options" action now requires a nonce (CSRF protection).
- * The URL shared with the "current page" option no longer trusts the `Host` header sent by the browser (cache poisoning).
- * Removes an unused, unfinished share counts recovery handler.
+* **Security fix (VC-CVD-02155)**: mail header injection in the "Share by email" feature. Reported through VulnCheck, thank you!
+ * Emails are now sent from the website's address, to 5 recipients at most, and 10 emails per hour per visitor (filters `jsps_email_max_recipients`, `jsps_email_rate_limit`, `jsps_email_rate_limit_window`).
+* **Security hardening** of the share counters, password protected posts, settings, admin AJAX actions and shared URLs.
 * **Bug fixes**
- * The "Hide sharing buttons" setting of a post is no longer reset by Quick Edit, Bulk Edit, scheduled publishing or the REST API.
- * The first share of a post could display "NaN" as counter (and a PHP warning).
+ * The "Hide sharing buttons" setting was reset by Quick Edit and scheduled publishing.
  * Print, Bookmark and Email buttons now work with the keyboard. (accessibility)
- * On archive pages, each buttons bar now counts and displays the counters of its own post.
- * Telegram button now shares the URL of the post.
- * A URL filtered for one network (e.g. UTM parameters) no longer leaks into the next networks.
- * Share API: title with special characters no longer shows HTML entities, and cancelling a share no longer triggers a JS error.
- * The documented `juiz_sps_shortcode` filter is now applied.
- * Email addresses containing the letter "n" were wrongly split when sharing by email.
- * Various PHP 8 warnings fixed.
+ * Counters on archive pages, Telegram shared URL, Share API titles, PHP 8 warnings.
 
 ### 2.3.6
 * Improves keyboard navigation in the e-mail modal. (accessibility)
