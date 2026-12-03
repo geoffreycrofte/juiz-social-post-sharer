@@ -206,6 +206,14 @@ Find my plugins at <a href="http://profiles.wordpress.org/creativejuiz/">http://
 
 ## Changelog
 
+### 2.6.0
+* **New buttons**: Messenger, LINE, Microsoft Teams and XING.
+ * Messenger opens the app on mobile, or the share dialog on any device with a Facebook app ID (filter `jsps_facebook_app_id`).
+* **Dashboard widget**: the most shared posts. Idea and first version by Nicolas Guitton.
+* **Sort posts by shares**: `orderby=jsps_shares` in a `WP_Query` or in an archive URL.
+* **Edit the counters** of a post in its "Sharing buttons" box (editors and administrators).
+* New filters: `jsps_dashboard_widget_max_posts`, `jsps_dashboard_widget_cache_duration`, `jsps_dashboard_widget_capability`, `jsps_edit_counters_capability`, `jsps_facebook_app_id`.
+
 ### 2.5.0
 * **SVG icons** for all the networks, in all the core skins (Settings › Advanced settings › "How to display the icons?")
  * Sharper at any size, and the icon font is no longer downloaded. Same optical size and colors as the icon font: icons use `fill="currentColor"`, so your color customizations still apply.
