@@ -15,6 +15,7 @@ delete_site_option( 'juiz_SPS_settings' );
 delete_transient( 'juiz-social-post-sharer-skin-shop-markup' );
 delete_transient( 'juiz-social-post-sharer-skin-shop-markup-v2' );
 delete_transient( 'juiz-social-post-sharer-changelog' );
+delete_transient( 'jsps-most-shared-posts' );
 
 /**
  * Cleans user options.

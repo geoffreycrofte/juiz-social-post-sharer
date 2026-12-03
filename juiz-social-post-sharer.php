@@ -57,6 +57,7 @@ if ( is_admin() || ( defined( 'DOING_AJAX' ) && ! DOING_AJAX ) ) {
 	include_once( 'inc/admin/metaboxes.php'         );
 	include_once( 'inc/admin/enqueues.php'          );
 	include_once( 'inc/admin/welcome.php'           );
+	include_once( 'inc/admin/dashboard-widgets.php' );
 }
 
 if ( is_admin() ) {
