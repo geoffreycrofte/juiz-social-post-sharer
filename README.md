@@ -6,7 +6,7 @@
 * **Tags:** social, buttons, twitter, facebook, digg, mix, linkedin, pinterest, viadeo, weibo, vkontakte, yummly, pocket, whatsapp, diigo, post, evernote, tumblr, reddit, share, sharing, shareAPI, WP Job Manager
 * **Requires at least:** 4.6
 * **Tested up to:** 7.1
-* **Stable tag:** 2.6.0
+* **Stable tag:** 2.6.1
 * **License:** [GPLv2 or later](https://www.gnu.org/licenses/gpl-2.0.html) 
 
 **Juiz Social Post Sharer** is now **Nobs • Share Buttons**.
@@ -205,6 +205,13 @@ Find my plugins at <a href="http://profiles.wordpress.org/creativejuiz/">http://
 
 
 ## Changelog
+
+### 2.6.1
+* **Facebook app ID** setting (Settings › Themes & Networks): with it, the Messenger button opens the share dialog on computers too. The `jsps_facebook_app_id` filter still overrides it.
+* The "See what's coming" list of the settings is replaced by a link to the networks requested on GitHub.
+* **Networks order, rebuilt**: drag & drop no longer breaks the layout, works with touch screens and is cancelled with Escape. With the keyboard, "Move backward/forward" buttons appear on each network, and the new position is announced to screen readers. Several moves are saved in one request.
+* New **"Group the selection"** switch above the networks: the selected ones come first in the list (a display preference remembered by the browser).
+* Accessibility of the settings: visible keyboard focus on the networks, labels on every text field, every group of radio buttons or checkboxes in a fieldset with a legend, unique IDs for the "Save Changes" buttons.
 
 ### 2.6.0
 * **New buttons**: Messenger, LINE, Microsoft Teams and XING.

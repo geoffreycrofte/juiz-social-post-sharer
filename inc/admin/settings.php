@@ -42,6 +42,71 @@ if ( ! function_exists( 'add_juiz_sps_settings_page' ) ) {
 	add_action( 'admin_menu', 'add_juiz_sps_settings_page' );
 }
 
+if ( ! function_exists( 'juiz_sps_get_fieldset_open' ) ) {
+	/**
+	 * Opening of the fieldset grouping the radio buttons or checkboxes of a setting.
+	 * Its legend repeats the setting title (shown in the row header) for assistive technologies.
+	 *
+	 * @param  (string) $title The setting title, HTML allowed (the legend keeps its text).
+	 * @return (string) The fieldset and legend opening markup.
+	 *
+	 * @since  2.6.1
+	 */
+	function juiz_sps_get_fieldset_open( $title ) {
+		$legend = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( str_replace( array( '<br />', '<br>' ), ' ', (string) $title ) ) ) );
+
+		return '<fieldset><legend class="screen-reader-text">' . esc_html( $legend ) . '</legend>';
+	}
+}
+
+if ( ! function_exists( 'juiz_sps_render_settings_group' ) ) {
+	/**
+	 * Displays a setting made of radio buttons or checkboxes, in a fieldset.
+	 *
+	 * @param  (array) $args `title` (the setting title) and `render` (the callback displaying the fields).
+	 * @return void
+	 *
+	 * @since  2.6.1
+	 */
+	function juiz_sps_render_settings_group( $args ) {
+		echo juiz_sps_get_fieldset_open( $args['title'] );
+		call_user_func( $args['render'], $args );
+		echo '</fieldset>';
+	}
+}
+
+if ( ! function_exists( 'juiz_sps_add_settings_group' ) ) {
+	/**
+	 * Registers a setting made of radio buttons or checkboxes (see juiz_sps_render_settings_group()).
+	 *
+	 * @param  (string) $id      The field ID.
+	 * @param  (string) $title   The setting title.
+	 * @param  (string) $render  The callback displaying the fields.
+	 * @param  (string) $section The section ID.
+	 * @return void
+	 *
+	 * @since  2.6.1
+	 */
+	function juiz_sps_add_settings_group( $id, $title, $render, $section ) {
+		add_settings_field( $id, $title, 'juiz_sps_render_settings_group', JUIZ_SPS_SLUG, $section, array( 'title' => $title, 'render' => $render ) );
+	}
+}
+
+if ( ! function_exists( 'juiz_sps_get_save_button' ) ) {
+	/**
+	 * "Save Changes" button of a settings section, with a unique ID.
+	 *
+	 * @param  (int)    $index Number of the button in the page.
+	 * @param  (string) $type  Button type, `primary` or `secondary`.
+	 * @return (string) The button markup.
+	 *
+	 * @since  2.6.1
+	 */
+	function juiz_sps_get_save_button( $index, $type = 'primary' ) {
+		return get_submit_button( __( 'Save Changes' ), $type, 'jsps_submit_' . (int) $index );
+	}
+}
+
 /**
  * Sections and fields for settings.
  */
@@ -53,42 +118,45 @@ function add_juiz_sps_plugin_options() {
 	 * Themes and Networks SECTION
 	 */
 	add_settings_section( 'juiz_sps_plugin_main', __( 'Themes &amp; Networks', 'juiz-social-post-sharer' ), 'juiz_sps_section_text', JUIZ_SPS_SLUG);
-	add_settings_field( 'juiz_sps_style_choice', __( 'Choose a style to display', 'juiz-social-post-sharer' ), 'juiz_sps_setting_radio_style_choice', JUIZ_SPS_SLUG, 'juiz_sps_plugin_main');
-	add_settings_field( 'juiz_sps_temp_submit', get_submit_button( __( 'Save Changes' ), 'secondary' ), '__return_empty_string', JUIZ_SPS_SLUG, 'juiz_sps_plugin_main' );
-	add_settings_field( 'juiz_sps_network_selection', __( 'Display those following social networks:', 'juiz-social-post-sharer' ) , 'juiz_sps_setting_checkbox_network_selection', JUIZ_SPS_SLUG, 'juiz_sps_plugin_main' );
-	add_settings_field( 'juiz_sps_twitter_user', __( 'What is your X.com user name to be mentioned?', 'juiz-social-post-sharer' ) , 'juiz_sps_setting_input_twitter_user', JUIZ_SPS_SLUG, 'juiz_sps_plugin_main' );
-	add_settings_field( 'juiz_sps_temp_submit_1', get_submit_button( __( 'Save Changes' ), 'primary' ), '__return_empty_string', JUIZ_SPS_SLUG, 'juiz_sps_plugin_main' );
+	$title = __( 'Choose a style to display', 'juiz-social-post-sharer' );
+	add_settings_field( 'juiz_sps_style_choice', $title, 'juiz_sps_setting_radio_style_choice', JUIZ_SPS_SLUG, 'juiz_sps_plugin_main', array( 'title' => $title ) );
+	add_settings_field( 'juiz_sps_temp_submit', juiz_sps_get_save_button( 1, 'secondary' ), '__return_empty_string', JUIZ_SPS_SLUG, 'juiz_sps_plugin_main' );
+	$title = __( 'Display those following social networks:', 'juiz-social-post-sharer' );
+	add_settings_field( 'juiz_sps_network_selection', $title, 'juiz_sps_setting_checkbox_network_selection', JUIZ_SPS_SLUG, 'juiz_sps_plugin_main', array( 'title' => $title ) );
+	add_settings_field( 'juiz_sps_twitter_user', __( 'What is your X.com user name to be mentioned?', 'juiz-social-post-sharer' ) , 'juiz_sps_setting_input_twitter_user', JUIZ_SPS_SLUG, 'juiz_sps_plugin_main', array( 'label_for' => 'juiz_sps_twitter_user' ) );
+	add_settings_field( 'juiz_sps_facebook_app_id', __( 'Facebook app ID (Messenger button)', 'juiz-social-post-sharer' ), 'juiz_sps_setting_input_facebook_app_id', JUIZ_SPS_SLUG, 'juiz_sps_plugin_main', array( 'label_for' => 'juiz_sps_facebook_app_id' ) );
+	add_settings_field( 'juiz_sps_temp_submit_1', juiz_sps_get_save_button( 2 ), '__return_empty_string', JUIZ_SPS_SLUG, 'juiz_sps_plugin_main' );
 
 	/**
 	 * Display SECTION
 	 */
 	add_settings_section( 'juiz_sps_plugin_display_in', __( 'Display settings','juiz-social-post-sharer'), 'juiz_sps_section_text_display', JUIZ_SPS_SLUG );
-	add_settings_field( 'juiz_sps_display_in_types', __( 'What type of content must have buttons?', 'juiz-social-post-sharer' ), 'juiz_sps_setting_checkbox_content_type', JUIZ_SPS_SLUG, 'juiz_sps_plugin_display_in' );
-	add_settings_field( 'juiz_sps_display_where', __( 'Where do you want to display buttons?','juiz-social-post-sharer' ), 'juiz_sps_setting_radio_where', JUIZ_SPS_SLUG, 'juiz_sps_plugin_display_in' );
-	add_settings_field( 'juiz_sps_compact_display', __( 'Prefer Compact Display', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'Some skins can propose a more compact display, it will remove space around buttons and make them tinier depending on how the skin handles this option.', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_compact_display', JUIZ_SPS_SLUG, 'juiz_sps_plugin_display_in' );
-	add_settings_field( 'juiz_sps_hide_social_name', __( 'Show only social icon?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'hide text, show it on mouse over or focus', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_hide_social_name', JUIZ_SPS_SLUG, 'juiz_sps_plugin_display_in' );
-	add_settings_field( 'juiz_sps_temp_submit_2', get_submit_button( __( 'Save Changes' ), 'primary' ), '__return_empty_string', JUIZ_SPS_SLUG, 'juiz_sps_plugin_display_in' );
+	juiz_sps_add_settings_group( 'juiz_sps_display_in_types', __( 'What type of content must have buttons?', 'juiz-social-post-sharer' ), 'juiz_sps_setting_checkbox_content_type', 'juiz_sps_plugin_display_in' );
+	juiz_sps_add_settings_group( 'juiz_sps_display_where', __( 'Where do you want to display buttons?','juiz-social-post-sharer' ), 'juiz_sps_setting_radio_where', 'juiz_sps_plugin_display_in' );
+	juiz_sps_add_settings_group( 'juiz_sps_compact_display', __( 'Prefer Compact Display', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'Some skins can propose a more compact display, it will remove space around buttons and make them tinier depending on how the skin handles this option.', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_compact_display', 'juiz_sps_plugin_display_in' );
+	juiz_sps_add_settings_group( 'juiz_sps_hide_social_name', __( 'Show only social icon?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'hide text, show it on mouse over or focus', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_hide_social_name', 'juiz_sps_plugin_display_in' );
+	add_settings_field( 'juiz_sps_temp_submit_2', juiz_sps_get_save_button( 3 ), '__return_empty_string', JUIZ_SPS_SLUG, 'juiz_sps_plugin_display_in' );
 
 	/**
 	 * Advanced Settings SECTION
 	 */
 	add_settings_section( 'juiz_sps_plugin_advanced', __( 'Advanced settings','juiz-social-post-sharer' ), 'juiz_sps_section_text_advanced', JUIZ_SPS_SLUG );
-	add_settings_field( 'juiz_sps_target_link', __( 'Open links in a new window?', 'juiz-social-post-sharer' ).'<br /><em>(' . sprintf( __( 'adds a %s attribute', 'juiz-social-post-sharer' ), '<code>target="_blank"</code>' ) . ')</em>', 'juiz_sps_setting_radio_target_link', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced');
-	add_settings_field( 'juiz_sps_force_pinterest_snif', __( 'Force Pinterest button sniffing all images of the page?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'uses JavaScript', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_force_snif', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced');
-	add_settings_field( 'juiz_sps_counter', __( 'Display counter of sharing?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'uses JavaScript', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_counter', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced' );
-	add_settings_field( 'juiz_sps_counter_option', __( 'For this counter, you want to display:', 'juiz-social-post-sharer' ), 'juiz_sps_setting_radio_counter_option', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced' );
-	add_settings_field( 'juiz_sps_use_css', __( 'Use your own CSS file(s)?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'This option will make the plugin not loading the modal, or skin CSS file anymore. Good if you have a piece of CSS in your style.css Theme file.', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_use_css', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced' );
-	add_settings_field( 'juiz_sps_icon_rendering', __( 'How to display the icons?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'SVG icons are sharper and lighter. Keep the icon font if your theme or your custom skin styles the icons of the font.', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_icon_rendering', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced' );
-	add_settings_field( 'juiz_sps_assets_loading', __( 'Where to load the plugin CSS & JS files?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'Loading them only where buttons are displayed makes the other pages lighter. If your theme displays buttons from a template file, it will still work, but the buttons style may load a bit later.', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_assets_loading', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced' );
-	add_settings_field( 'juiz_sps_temp_submit_3', get_submit_button( __( 'Save Changes' ), 'primary' ), '__return_empty_string', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced' );
+	juiz_sps_add_settings_group( 'juiz_sps_target_link', __( 'Open links in a new window?', 'juiz-social-post-sharer' ).'<br /><em>(' . sprintf( __( 'adds a %s attribute', 'juiz-social-post-sharer' ), '<code>target="_blank"</code>' ) . ')</em>', 'juiz_sps_setting_radio_target_link', 'juiz_sps_plugin_advanced' );
+	juiz_sps_add_settings_group( 'juiz_sps_force_pinterest_snif', __( 'Force Pinterest button sniffing all images of the page?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'uses JavaScript', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_force_snif', 'juiz_sps_plugin_advanced' );
+	juiz_sps_add_settings_group( 'juiz_sps_counter', __( 'Display counter of sharing?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'uses JavaScript', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_counter', 'juiz_sps_plugin_advanced' );
+	juiz_sps_add_settings_group( 'juiz_sps_counter_option', __( 'For this counter, you want to display:', 'juiz-social-post-sharer' ), 'juiz_sps_setting_radio_counter_option', 'juiz_sps_plugin_advanced' );
+	juiz_sps_add_settings_group( 'juiz_sps_use_css', __( 'Use your own CSS file(s)?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'This option will make the plugin not loading the modal, or skin CSS file anymore. Good if you have a piece of CSS in your style.css Theme file.', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_use_css', 'juiz_sps_plugin_advanced' );
+	juiz_sps_add_settings_group( 'juiz_sps_icon_rendering', __( 'How to display the icons?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'SVG icons are sharper and lighter. Keep the icon font if your theme or your custom skin styles the icons of the font.', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_icon_rendering', 'juiz_sps_plugin_advanced' );
+	juiz_sps_add_settings_group( 'juiz_sps_assets_loading', __( 'Where to load the plugin CSS & JS files?', 'juiz-social-post-sharer' ) . '<br /><em>(' . __( 'Loading them only where buttons are displayed makes the other pages lighter. If your theme displays buttons from a template file, it will still work, but the buttons style may load a bit later.', 'juiz-social-post-sharer' ) . ')</em>', 'juiz_sps_setting_radio_assets_loading', 'juiz_sps_plugin_advanced' );
+	add_settings_field( 'juiz_sps_temp_submit_3', juiz_sps_get_save_button( 4 ), '__return_empty_string', JUIZ_SPS_SLUG, 'juiz_sps_plugin_advanced' );
 
 	/**
 	 * Mail customisation SECTION
 	 */
 	add_settings_section( 'juiz_sps_plugin_mail_informations', __( 'Customize mail texts', 'juiz-social-post-sharer' ), 'juiz_sps_section_text_mail', JUIZ_SPS_SLUG );
-	add_settings_field( 'juiz_sps_mail_subject', __( 'Mail subject:', 'juiz-social-post-sharer' ), 'juiz_sps_setting_input_mail_subject', JUIZ_SPS_SLUG, 'juiz_sps_plugin_mail_informations' );
-	add_settings_field( 'juiz_sps_mail_body', __( 'Mail body:', 'juiz-social-post-sharer'), 'juiz_sps_setting_textarea_mail_body', JUIZ_SPS_SLUG, 'juiz_sps_plugin_mail_informations' );
-	add_settings_field( 'juiz_sps_temp_submit_4', get_submit_button( __( 'Save Changes' ), 'primary' ), '__return_empty_string', JUIZ_SPS_SLUG, 'juiz_sps_plugin_mail_informations' );
+	add_settings_field( 'juiz_sps_mail_subject', __( 'Mail subject:', 'juiz-social-post-sharer' ), 'juiz_sps_setting_input_mail_subject', JUIZ_SPS_SLUG, 'juiz_sps_plugin_mail_informations', array( 'label_for' => 'juiz_sps_mail_subject' ) );
+	add_settings_field( 'juiz_sps_mail_body', __( 'Mail body:', 'juiz-social-post-sharer'), 'juiz_sps_setting_textarea_mail_body', JUIZ_SPS_SLUG, 'juiz_sps_plugin_mail_informations', array( 'label_for' => 'juiz_sps_mail_body' ) );
+	add_settings_field( 'juiz_sps_temp_submit_4', juiz_sps_get_save_button( 5 ), '__return_empty_string', JUIZ_SPS_SLUG, 'juiz_sps_plugin_mail_informations' );
 
 	/**
 	 * What's new SECTION
@@ -156,6 +224,7 @@ function juiz_sps_sanitize( $options ) {
 	// new options (1.1.0)
 	$newoptions['juiz_sps_write_css_in_html'] = isset( $options['juiz_sps_write_css_in_html'] ) && (int) $options['juiz_sps_write_css_in_html'] == 1 ? 1 : 0;
 	$newoptions['juiz_sps_twitter_user'] = isset( $options['juiz_sps_twitter_user'] ) ?preg_replace( "#@#", '', sanitize_key( $options['juiz_sps_twitter_user'] ) ) : 'WPShareButtons';
+	$newoptions['juiz_sps_facebook_app_id'] = isset( $options['juiz_sps_facebook_app_id'] ) && ! is_array( $options['juiz_sps_facebook_app_id'] ) ? preg_replace( '/\D/', '', (string) $options['juiz_sps_facebook_app_id'] ) : ''; // since 2.6.1
 	$newoptions['juiz_sps_mail_subject'] = isset( $options['juiz_sps_mail_subject'] ) ?sanitize_text_field( $options['juiz_sps_mail_subject'] ) : '';
 	$newoptions['juiz_sps_mail_body'] = isset( $options['juiz_sps_mail_body'] ) ?sanitize_text_field( $options['juiz_sps_mail_body'] ) : '';
 
@@ -204,7 +273,7 @@ if ( ! function_exists( 'juiz_sps_section_text' ) ) {
 
 // Radio fields styles choice
 if ( ! function_exists( 'juiz_sps_setting_radio_style_choice' ) ) {
-function juiz_sps_setting_radio_style_choice() {
+function juiz_sps_setting_radio_style_choice( $args = array() ) {
 	// Only for debugging.
 	// jsps_update_option( jsps_get_initial_old_settings() );
 
@@ -244,6 +313,8 @@ function juiz_sps_setting_radio_style_choice() {
 		$current_skin = $options['juiz_sps_style'];
 		$all_skins    = $core_skins + $custom_skins;
 
+		echo juiz_sps_get_fieldset_open( isset( $args['title'] ) ? $args['title'] : __( 'Choose a style to display', 'juiz-social-post-sharer' ) );
+
 		foreach ( $all_skins as $slug => $skin ) {
 			$skin_author = isset( $skin['author'] ) ? esc_html( $skin['author'] ) : '';
 			$skin_author = isset( $skin['author_url'] ) ? '<a href="' . esc_url( $skin['author_url'] ) . '" target="_blank">' . $skin_author . '</a>' : $skin_author;
@@ -257,12 +328,14 @@ function juiz_sps_setting_radio_style_choice() {
 					<input id="jsps_style_' . esc_attr( $slug ) . '" value="' . esc_attr( $slug ) . '" name="' . JUIZ_SPS_SETTING_NAME . '[juiz_sps_style]" type="radio" ' . ( (string) $current_skin === (string) $slug ? ' checked="checked"' : '' ) . ' />
 					<label for="jsps_style_' . esc_attr( $slug ) . '">
 						<span class="juiz_sps_demo_styles">
-							<img src="' . $demo_src . '"' . ( isset( $demo_src_2x ) ? ' srcset="' . $demo_src_2x . ' 2x"' : '' ) . '>
+							<img src="' . $demo_src . '"' . ( isset( $demo_src_2x ) ? ' srcset="' . $demo_src_2x . ' 2x"' : '' ) . ' alt="">
 						</span>
 						<span class="juiz_sps_style_name">' . $skin_name . '</span>
 					</label>
 				</p>';
 		}
+
+		echo '</fieldset>';
 	}
 
 	// Includes Promotion Banner.
@@ -275,7 +348,7 @@ function juiz_sps_setting_radio_style_choice() {
 
 // Checkboxes fields of networks.
 if ( ! function_exists( 'juiz_sps_setting_checkbox_network_selection' ) ) {
-function juiz_sps_setting_checkbox_network_selection() {
+function juiz_sps_setting_checkbox_network_selection( $args = array() ) {
 	$y = $n = '';
 	$options = jsps_get_option();
 
@@ -299,6 +372,7 @@ function juiz_sps_setting_checkbox_network_selection() {
 		$networks = jsps_get_displayable_networks( $all_networks, $options['juiz_sps_order'] );
 
 		// Start the admin markup.
+		echo juiz_sps_get_fieldset_open( isset( $args['title'] ) ? $args['title'] : __( 'Display those following social networks:', 'juiz-social-post-sharer' ) );
 		echo '<div class="jsps-drag-container">
 				<div id="jsps-draggable-networks">
 					<div class="juiz-sps-squared-options">';
@@ -309,7 +383,7 @@ function juiz_sps_setting_checkbox_network_selection() {
 			$is_checked   = ( $v['visible'] == 1 ) ? ' checked="checked"' : '';
 			$is_js_test   = ( $k == 'pinterest' ) ? ' <em>(' . __( 'uses JavaScript to work', 'juiz-social-post-sharer' ) . ')</em>' : '';
 
-			echo '<p class="juiz_sps_options_p" data-network="' . esc_attr( $k ) . '">
+			echo '<p class="juiz_sps_options_p" data-network="' . esc_attr( $k ) . '" data-name="' . esc_attr( $network_name ) . '">
 					<input id="jsps_network_selection_' . esc_attr( $k ) . '" value="' . esc_attr( $k ) . '" name="' . JUIZ_SPS_SETTING_NAME . '[juiz_sps_networks][]" type="checkbox"
 				' . $is_checked . ' />
 			  		<label for="jsps_network_selection_' . esc_attr( $k ) . '"' . ( isset( $v['color'] ) ? ' style="--custom-color: ' . esc_attr( $v['color'] ) . '"' : '' ) . '>
@@ -319,11 +393,11 @@ function juiz_sps_setting_checkbox_network_selection() {
 			  			<span class="jsps_demo_name">' . esc_html( $network_name ) . '' . $is_js_test . '</span>
 			  		</label>
 			  		<input type="hidden" name="' . JUIZ_SPS_SETTING_NAME . '[juiz_sps_order][]" value=' . esc_attr( $k ) . '>
-			  		<span class="juiz-sps-handle"></span>
+			  		<span class="juiz-sps-handle" aria-hidden="true"></span>
 			  	</p>';
 		}
 
-		echo '</div></div></div>';
+		echo '</div></div></div></fieldset>';
 
 		// List of coming network support.
 		?>
@@ -337,8 +411,8 @@ function juiz_sps_setting_checkbox_network_selection() {
 					'</a>'
 				); ?></p>
 			<p>
-				<a href="#jsps-nw-list" class="jsps-show-networks button button-secondary">
-					<i class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></i>&nbsp;<?php _e('See what’s coming', 'juiz-social-post-sharer'); ?>
+				<a class="button button-secondary" href="<?php echo esc_url( jsps_get_requested_networks_url() ); ?>">
+					<i class="dashicons dashicons-list-view" aria-hidden="true"></i>&nbsp;<?php _e( 'See the requested networks', 'juiz-social-post-sharer' ); ?>
 				</a>
 				<a class="button button-secondary" href="<?php echo jsps_get_issue(); ?>">
 					<i class="dashicons dashicons-welcome-add-page" aria-hidden="true"></i>&nbsp;<?php _e('Suggest new one', 'juiz-social-post-sharer'); ?>
@@ -347,26 +421,6 @@ function juiz_sps_setting_checkbox_network_selection() {
 					<i class="dashicons dashicons-welcome-learn-more" aria-hidden="true"></i>&nbsp;<?php _e('Create your own', 'juiz-social-post-sharer'); ?>
 				</a>
 			</p>
-
-			<ul id="jsps-nw-list" class="jsps-future-networks-list">
-				<?php
-					$coming_networks = array(
-						'37' => 'App.net',
-						'38' => 'Buffer',
-						'35' => 'Instagram',
-						'36' => 'Plurk',
-						'34' => 'Yummly'
-					);
-
-					foreach ($coming_networks as $issue => $name) {
-				?>
-
-					<li><a href="<?php echo jsps_get_issue( (int) $issue ); ?>" title="<?php echo esc_attr( __('Open corresponding issue', 'juiz-social-post-sharer') ) ?>" target="_blank"><?php echo $name; ?></a></li>
-
-				<?php
-					}
-				?>
-			</ul>
 		</div>
 		<?php
 		// For AJAX notification.
@@ -383,9 +437,28 @@ function juiz_sps_setting_input_twitter_user() {
 	if ( is_array( $options ) ) {
 		$username = isset( $options['juiz_sps_twitter_user'] ) ? $options['juiz_sps_twitter_user'] : '';
 	echo '<p class="juiz_sps_options_p juiz_option_twitter_name">
-			<input id="juiz_sps_twitter_user" value="' . esc_attr( $username ) . '" name="' . JUIZ_SPS_SETTING_NAME . '[juiz_sps_twitter_user]" type="text"> <em>(' . __( 'Username without "@"', 'juiz-social-post-sharer' ) . ')</em>
+			<input id="juiz_sps_twitter_user" value="' . esc_attr( $username ) . '" name="' . JUIZ_SPS_SETTING_NAME . '[juiz_sps_twitter_user]" type="text" aria-describedby="juiz_sps_twitter_user_desc"> <em id="juiz_sps_twitter_user_desc">(' . esc_html__( 'Username without "@"', 'juiz-social-post-sharer' ) . ')</em>
 	  	</p>';
 	}
+}
+}
+
+// Facebook app ID, for the Messenger button (since 2.6.1).
+if ( ! function_exists( 'juiz_sps_setting_input_facebook_app_id' ) ) {
+function juiz_sps_setting_input_facebook_app_id() {
+	$options = jsps_get_option();
+	$app_id  = is_array( $options ) && isset( $options['juiz_sps_facebook_app_id'] ) ? $options['juiz_sps_facebook_app_id'] : '';
+
+	echo '<p class="juiz_sps_options_p juiz_option_facebook_app_id">
+			<input id="juiz_sps_facebook_app_id" value="' . esc_attr( $app_id ) . '" name="' . JUIZ_SPS_SETTING_NAME . '[juiz_sps_facebook_app_id]" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-describedby="juiz_sps_facebook_app_id_desc">
+		</p>
+		<p class="description" id="juiz_sps_facebook_app_id_desc">' . esc_html__( 'Optional, digits only. Without it, the Messenger button only works on mobile devices, where it opens the Messenger app. With it, the button opens the Messenger share dialog on computers too.', 'juiz-social-post-sharer' ) . '<br>'
+		. sprintf(
+			/* translators: %1$s and %2$s: opening and closing tags of the link to Meta for Developers. */
+			esc_html__( 'To get one, create an app on %1$sMeta for Developers%2$s. In its "App settings › Basic", add the domain of your website to "App domains", then copy the "App ID" here.', 'juiz-social-post-sharer' ),
+			'<a href="' . esc_url( 'https://developers.facebook.com/apps/' ) . '">',
+			'</a>'
+		) . '</p>';
 }
 }
 
@@ -700,15 +773,10 @@ function juiz_sps_setting_radio_icon_rendering() {
 		'font' => __( 'Icon font (legacy)', 'juiz-social-post-sharer' ),
 	);
 
-	echo '<fieldset>
-			<legend class="screen-reader-text">' . esc_html__( 'How to display the icons?', 'juiz-social-post-sharer' ) . '</legend>';
-
 	foreach ( $choices as $value => $label ) {
 		echo '<p class="juiz_sps_options_p"><input id="jsps_icon_rendering_' . esc_attr( $value ) . '" value="' . esc_attr( $value ) . '" name="' . esc_attr( JUIZ_SPS_SETTING_NAME ) . '[juiz_sps_icon_rendering]" type="radio" ' . checked( $mode, $value, false ) . ' />
 			<label for="jsps_icon_rendering_' . esc_attr( $value ) . '">' . esc_html( $label ) . '</label></p>';
 	}
-
-	echo '</fieldset>';
 }
 }
 
@@ -718,14 +786,11 @@ function juiz_sps_setting_radio_assets_loading() {
 	$options = jsps_get_option();
 	$mode    = is_array( $options ) && isset( $options['juiz_sps_assets_loading'] ) && 'auto' === $options['juiz_sps_assets_loading'] ? 'auto' : 'always';
 
-	echo '<fieldset>
-			<legend class="screen-reader-text">' . esc_html__( 'Where to load the plugin CSS & JS files?', 'juiz-social-post-sharer' ) . '</legend>
-			<input id="jsps_assets_loading_auto" value="auto" name="' . esc_attr( JUIZ_SPS_SETTING_NAME ) . '[juiz_sps_assets_loading]" type="radio" ' . checked( $mode, 'auto', false ) . ' />
+	echo '<input id="jsps_assets_loading_auto" value="auto" name="' . esc_attr( JUIZ_SPS_SETTING_NAME ) . '[juiz_sps_assets_loading]" type="radio" ' . checked( $mode, 'auto', false ) . ' />
 			<label for="jsps_assets_loading_auto">' . esc_html__( 'Only where buttons are displayed', 'juiz-social-post-sharer' ) . '</label>
 
 			<input id="jsps_assets_loading_always" value="always" name="' . esc_attr( JUIZ_SPS_SETTING_NAME ) . '[juiz_sps_assets_loading]" type="radio" ' . checked( $mode, 'always', false ) . ' />
-			<label for="jsps_assets_loading_always">' . esc_html__( 'On every page (safest with any theme)', 'juiz-social-post-sharer' ) . '</label>
-		</fieldset>';
+			<label for="jsps_assets_loading_always">' . esc_html__( 'On every page (safest with any theme)', 'juiz-social-post-sharer' ) . '</label>';
 }
 }
 
@@ -940,8 +1005,8 @@ if ( ! function_exists( 'juiz_sps_settings_page' ) ) {
 						<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Paypal" x="0px" y="0px" viewBox="0 0 16 16" xml:space="preserve"><path d="M5.444 9.488a.714.714 0 0 1 .707-.6h1.47c2.889 0 5.15-1.164 5.811-4.531.02-.1.051-.292.051-.292.188-1.246-.001-2.091-.68-2.858C12.057.362 10.707 0 8.98 0H3.968a.717.717 0 0 0-.709.6L1.172 13.731a.428.428 0 0 0 .425.493h3.094l.777-4.89-.024.154z" fill="currentColor"></path><path d="M7.621 9.772H6.303L5.319 16h2.138a.626.626 0 0 0 .62-.526l.025-.132.492-3.091.032-.17a.626.626 0 0 1 .619-.526h.391c2.527 0 4.505-1.018 5.083-3.963.232-1.182.12-2.173-.453-2.889-.718 3.315-3.009 5.069-6.645 5.069z" fill="currentColor"></path></svg><?php _e( 'Paypal', 'juiz-social-post-sharer' ); ?>
 					</a>
 
-					<a class="juiz_btn_link juiz_flattr" target="_blank" href="https://flattr.com/@geoffreycrofte" lang="en" hreflang="en" aria-label="<?php printf( __( 'Donate with %s', 'juiz-social-post-sharer' ), 'Flattr' ); ?>">
-						<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Flattr" x="0px" y="0px" viewBox="0 0 20 20" xml:space="preserve"><path d="M5.598 8.541c0-1.637.434-2.678 1.889-2.912.508-.1 1.566-.064 2.239-.064v2.5c0 .024.003.064.009.084a.236.236 0 0 0 .228.175c.061 0 .118-.031.178-.09L16.377 2H7.548C3.874 2 2 4.115 2 8.066v8.287l3.598-3.602v-4.21zM14.4 7.248v4.209c0 1.637-.434 2.68-1.889 2.912-.508.1-1.566.065-2.238.065v-2.5a.48.48 0 0 0-.009-.084.242.242 0 0 0-.228-.176c-.062 0-.118.033-.179.092l-6.235 6.232L7.809 18h4.643C16.125 18 18 15.885 18 11.934V3.647l-3.6 3.601z" fill="currentColor"></path></svg><?php _e( 'Flattr', 'juiz-social-post-sharer' ); ?>
+					<a class="juiz_btn_link juiz_revolut" target="_blank" href="https://revolut.me/crofte?note=WP%20Plugin%20Nobs" lang="en" hreflang="en" aria-label="<?php printf( __( 'Donate with %s', 'juiz-social-post-sharer' ), 'Revolut' ); ?>">
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.9133 6.9566C20.9133 3.1208 17.7898 0 13.9503 0H2.424v3.8605h10.9782c1.7376 0 3.177 1.3651 3.2087 3.043.016.84-.2994 1.633-.8878 2.2324-.5886.5998-1.375.9303-2.2144.9303H9.2322a.2756.2756 0 0 0-.2755.2752v3.431c0 .0585.018.1142.052.1612L16.2646 24h5.3114l-7.2727-10.094c3.6625-.1838 6.61-3.2612 6.61-6.9494zM6.8943 5.9229H2.424V24h4.4704z" fill="currentColor"></path></svg><?php _e( 'Revolut', 'juiz-social-post-sharer' ); ?>
 					</a>
 
 					<a class="juiz_btn_link juiz_bmc juiz_full_width" target="_blank" href="https://www.buymeacoffee.com/geoffreycrofte" lang="en" hreflang="en" aria-label="<?php printf( __( 'Donate with %s', 'juiz-social-post-sharer' ), 'Buy Me a Coffee' ); ?>">

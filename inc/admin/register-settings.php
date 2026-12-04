@@ -77,6 +77,7 @@ function jsps_get_initial_settings() {
  	 * @param  {int}     opts.juiz_sps_hide_social_name     - Hide the text? (1 = yes, 0 = no)
  	 * @param  {int}     opts.juiz_sps_target_link          - Open in new tab? (1 = yes, 0 = no)
  	 * @param  {string}  opts.juiz_sps_twitter_user         - The Twitter via option.
+ 	 * @param  {string}  opts.juiz_sps_facebook_app_id      - Facebook app ID of the Messenger button (digits). Since 2.6.1.
  	 * @param  {array}   opts.juiz_sps_display_in_types     - The post-types where to show buttons.
  	 * @param  {string}  opts.juiz_sps_display_where        - bottom, top, both, or none.
  	 * @param  {int}     opts.juiz_sps_write_css_in_html    - A performance option (not used yet)
@@ -106,6 +107,7 @@ function jsps_get_initial_settings() {
 				'juiz_sps_hide_social_name' => 0,
 				'juiz_sps_target_link'		=> 0, // since 1.1.0
 				'juiz_sps_twitter_user'		=> 'wpsharebuttons',
+				'juiz_sps_facebook_app_id'	=> '', // since 2.6.1
 				'juiz_sps_display_in_types' => array( 'post' ),
 				'juiz_sps_display_where'	=> 'bottom',
 				'juiz_sps_write_css_in_html'=> 0,

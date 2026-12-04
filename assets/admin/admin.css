@@ -361,7 +361,12 @@
 	font-size: 1.1em;
 	margin-top: 24px;
 	padding-top: 32px;
+	padding-bottom: 8px;
 	border-top: 1px solid #F2F2F2;
+}
+
+.jsps-tab-container .form-table td {
+	padding-top: 0;
 }
 
 [id="juiz-sps"] .button.button {
@@ -745,8 +750,7 @@ td .jsps-shop-promotion:first-child {
 	flex-wrap: wrap;
 }
 
-.juiz-sps-squared-options .juiz_sps_options_p.juiz_sps_options_p,
-.juiz_sps_options_p.juiz_sps_options_p.lmdd-mirror {
+.juiz-sps-squared-options .juiz_sps_options_p.juiz_sps_options_p {
 	position: relative;
 	display: flex;
 	align-content: center;
@@ -761,15 +765,13 @@ td .jsps-shop-promotion:first-child {
 	box-shadow: 0 0 0 1px rgba(0, 0, 0, .1);
 }
 
-.juiz-sps-squared-options .juiz_sps_options_p label,
-.lmdd-mirror.juiz_sps_options_p label {
+.juiz-sps-squared-options .juiz_sps_options_p label {
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 }
 
-.juiz-sps-squared-options .juiz_sps_options_p label em,
-.lmdd-mirror.juiz_sps_options_p label em {
+.juiz-sps-squared-options .juiz_sps_options_p label em {
 	display: none;
 }
 
@@ -782,19 +784,180 @@ td .jsps-shop-promotion:first-child {
 	width: 26px;
 	height: 22px;
 	cursor: grab;
+	touch-action: none;
 	transition: all .275s;
 }
 
-[id$="-lmddClone"] .juiz-sps-handle {
-	opacity: 0;
-}
-
-.lmdd-mirror .juiz-sps-handle {
-	opacity: 1;
-}
-
-.juiz-sps-handle:active {
+.juiz-sps-handle:active,
+.jsps-drag-container.is-sorting,
+.jsps-drag-container.is-sorting * {
 	cursor: grabbing;
+}
+
+.jsps-drag-container.is-sorting {
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+/* Network being dragged: above the others, follows the pointer. */
+.juiz-sps-squared-options .juiz_sps_options_p.is-dragging {
+	z-index: 2;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, .18), 0 0 0 1px rgba(0, 0, 0, .1);
+}
+
+/* Visible keyboard focus on the network tile (its checkbox is under the tile background,
+   which would also cover an outline). */
+.juiz-sps-squared-options .juiz_sps_options_p:has(> input:focus-visible)::after {
+	content: '';
+	position: absolute;
+	z-index: 1;
+	top: 4px;
+	right: 4px;
+	bottom: 4px;
+	left: 4px;
+	border: 2px solid #2271b1;
+	pointer-events: none;
+}
+
+/* "Move" buttons: shown with the keyboard (see admin.js), always reachable by assistive technologies. */
+.jsps-order-buttons {
+	position: absolute;
+	z-index: 1;
+	top: 6px;
+	right: 38px;
+	display: flex;
+	gap: 2px;
+}
+
+.jsps-drag-container:not(.is-keyboard) .juiz_sps_options_p:not(:focus-within) .jsps-order-buttons {
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.jsps-order-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 24px;
+	padding: 0;
+	border: 1px solid #8c8f94;
+	border-radius: 3px;
+	background: #fff;
+	color: #1d2327;
+	cursor: pointer;
+}
+
+.jsps-order-button:hover {
+	border-color: #2271b1;
+	color: #2271b1;
+}
+
+.jsps-order-button:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 1px;
+}
+
+.jsps-order-button[aria-disabled="true"] {
+	border-color: #dcdcde;
+	color: #a7aaad;
+	cursor: default;
+}
+
+.jsps-order-button .dashicons {
+	width: 18px;
+	height: 18px;
+	font-size: 18px;
+	line-height: 18px;
+}
+
+.rtl .jsps-order-button .dashicons {
+	transform: scaleX(-1);
+}
+
+/* "Group the selection" switch. */
+.jsps-group-switch-wrap.jsps-group-switch-wrap {
+	margin: 0 0 12px;
+}
+
+.jsps-group-switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.jsps-group-switch:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
+}
+
+.jsps-switch-track {
+	position: relative;
+	flex-shrink: 0;
+	width: 32px;
+	height: 18px;
+	border: 1px solid #50575e;
+	border-radius: 10px;
+	background: #fff;
+	transition: background-color .2s;
+}
+
+.jsps-switch-track::before {
+	content: '';
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 12px;
+	height: 12px;
+	border-radius: 50%;
+	background: #50575e;
+	transition: transform .2s;
+}
+
+.jsps-group-switch[aria-checked="true"] .jsps-switch-track {
+	border-color: #2271b1;
+	background: #2271b1;
+}
+
+.jsps-group-switch[aria-checked="true"] .jsps-switch-track::before {
+	background: #fff;
+	transform: translateX(14px);
+}
+
+.rtl .jsps-group-switch[aria-checked="true"] .jsps-switch-track::before {
+	transform: translateX(-14px);
+}
+
+.rtl .jsps-switch-track::before {
+	right: 3px;
+	left: auto;
+}
+
+@media (forced-colors: active) {
+	.jsps-switch-track::before,
+	.jsps-group-switch[aria-checked="true"] .jsps-switch-track::before {
+		background: ButtonText;
+	}
+
+	.jsps-group-switch[aria-checked="true"] .jsps-switch-track {
+		background: Highlight;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.jsps-switch-track,
+	.jsps-switch-track::before {
+		transition: none;
+	}
 }
 
 .jsps_demo_name {
@@ -1063,8 +1226,8 @@ input[type="checkbox"]:checked+label em {
 	background: #0070BA;
 }
 
-.jsps-welcome-grid .juiz_btn_link.juiz_flattr {
-	background: #6BC76B;
+.jsps-welcome-grid .juiz_btn_link.juiz_revolut {
+	background: #191C1F;
 }
 
 .jsps-welcome-grid .juiz_btn_link.juiz_bmc {
@@ -1189,77 +1352,14 @@ input[type="checkbox"]:checked+label em {
 }
 
 /**
- * LMDD Drag & Drop Script
+ * Networks order (drag & drop, see admin.js)
  */
 .jsps-drag-container {
 	position: relative;
 }
 
-#jsps-draggable-networks-lmddClone {
-	left: 0 !important;
-	top: 0 !important;
-}
-
-.no-display {
-	display: none !important;
-}
-
-.no-transition,
-.no-transition * {
-	transition: none !important;
-}
-
-.unselectable {
-	-webkit-user-select: none !important;
-	-moz-user-select: none !important;
-	-ms-user-select: none !important;
-	user-select: none !important;
-	cursor: not-allowed;
-}
-
-.hidden-layer,
-.hidden-layer * {
-	opacity: 0;
-	z-index: 1;
-	cursor: crosshair !important;
-}
-
-.visible-layer,
-.visible-layer * {
-	opacity: 1;
-	z-index: -1;
-	pointer-events: none;
-	transition: all 0.7s;
-}
-
-.visible-layer .jsps_demo_icon i {
-	z-index: 1;
-}
-
-.visible-layer input {
-	display: none !important;
-	opacity: 0 !important;
-}
-
-.visible-layer .lmdd-mirror.gf-transition {
-	transition: all 0.3s !important;
-}
-
-.visible-layer .lmdd-mirror {
-	z-index: 1;
-	position: absolute;
-	margin: 0;
-	pointer-events: none;
-	transition: top 00s, left 00s !important;
-	opacity: 0.5;
-}
-
-.lmdd-shadow {
-	opacity: 0.5;
-}
-
-.lmdd-hidden {
-	visibility: hidden;
+.jsps-drag-container input[type="checkbox"] {
+	margin: -.25rem 0 0 1rem;
 }
 
 /**
@@ -1370,55 +1470,9 @@ td>.juiz-sps-notif.is-inline:first-child {
 	color: var(--jsps-brand-darklight);
 }
 
-.jsps-future-networks .button.button[aria-expanded="true"] {
-	background: var(--jsps-brand-darklight);
-	color: var(--jsps-brand-code-bg);
-}
-
-.jsps-future-networks .button[aria-expanded="true"] i {
-	transform: rotate(180deg);
-}
-
-.jsps-future-networks .button i {
+.jsps-future-networks .button.button .dashicons {
 	margin-right: 4px;
-	transition: all .275s;
-}
-
-.jsps-future-networks-list {
-	transition: all .275s;
-	overflow: hidden;
-	margin: 1em 0;
-	height: var(--height, auto);
-}
-
-.jsps-future-networks-list.is-hidden {
-	height: 0;
-	margin: 0;
-}
-
-.jsps-future-networks-list li {
-	position: relative;
-	padding-left: 32px;
-	font-size: 1.15em;
-	font-weight: 500;
-	margin: .5em 0;
-}
-
-.jsps-future-networks-list li::before {
-	content: '+';
-	position: absolute;
-	left: 0;
-	top: .1em;
-	display: flex;
-	justify-content: center;
-	align-items: center;
-	width: 20px;
-	height: 20px;
-	font-family: Helvetica, Arial, sans-serif;
-	font-weight: bold;
-	background: var(--jsps-brand-color);
-	color: #FFF;
-	border-radius: 24px;
+	line-height: 20px; /* Glyph centered in its 20px box (WP buttons set a taller one). */
 }
 
 /**
