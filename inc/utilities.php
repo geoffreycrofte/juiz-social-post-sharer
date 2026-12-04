@@ -73,7 +73,7 @@ if ( ! function_exists('juiz_sps_get_notification_markup') ) {
 	function juiz_sps_get_notification_markup() {
 		?>
 
-		<div class="juiz-sps-notif">
+		<div class="juiz-sps-notif" role="status">
 			<div class="juiz-sps-notif-icon">
 				<i class="dashicons" role="presentation"></i>
 			</div>
@@ -699,7 +699,7 @@ function jsps_get_welcome_url() {
 }
 
 function jsps_get_roadmap_url() {
-	return 'https://github.com/geoffreycrofte/juiz-social-post-sharer/projects/1';
+	return 'https://github.com/users/geoffreycrofte/projects/2/views/4';
 }
 
 function jsps_get_github_url() {
@@ -730,6 +730,17 @@ function jsps_get_paypal_url() {
 
 function jsps_get_issue($int = null) {
 	return jsps_get_github_url() . 'issues' . ( $int !== null ? '/' . (int) $int : '' );
+}
+
+/**
+ * URL of the open GitHub issues asking for a new button.
+ *
+ * @return (string)
+ *
+ * @since  2.6.1
+ */
+function jsps_get_requested_networks_url() {
+	return jsps_get_issue() . '?q=' . rawurlencode( 'is:issue is:open label:"New Button"' );
 }
 
 /**

@@ -460,14 +460,15 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 					 * The ID of a Facebook app, used by the Messenger button.
 					 * Without it, the button opens the Messenger app (mobile devices only).
 					 * With it, the button opens the Messenger share dialog, on computers too.
+					 * Since 2.6.1, the default value is the "Facebook app ID" of the settings.
 					 *
 					 * @hook jsps_facebook_app_id
 					 *
 					 * @since  2.6.0 First version
-					 * @param  {string} $app_id='' The Facebook app ID.
+					 * @param  {string} $app_id The Facebook app ID of the settings, empty by default.
 					 * @return {string} The Facebook app ID.
 					 */
-					$fb_app_id = preg_replace( '/\D/', '', (string) apply_filters( 'jsps_facebook_app_id', '' ) );
+					$fb_app_id = preg_replace( '/\D/', '', (string) apply_filters( 'jsps_facebook_app_id', isset( $juiz_sps_options['juiz_sps_facebook_app_id'] ) ? (string) $juiz_sps_options['juiz_sps_facebook_app_id'] : '' ) );
 					$api_link  = '' !== $fb_app_id
 						? 'https://www.facebook.com/dialog/send?app_id=' . $fb_app_id . '&amp;link=' . urlencode( $url ) . '&amp;redirect_uri=' . urlencode( $url )
 						: 'fb-messenger://share/?link=' . urlencode( $url );

@@ -9,35 +9,6 @@
  */
 
 /**
- * LMDD Drag & Drop Script
- * @see: https://supraniti.github.io/Lean-Mean-Drag-and-Drop/
- */
-var lmdd=function(){function x(a,b,l,c){l?a.classList.add(b):a.classList.remove(b);c&&p[c].push(function(){l?a.classList.remove(b):a.classList.add(b)})}function D(a,b,l,c,d){a.addEventListener(b,l,c);p[d].push(function(){a.removeEventListener(b,l,c)})}function S(a,b){var l={};Object.keys(a).forEach(function(c){l[c]=Object.prototype.hasOwnProperty.call(b,c)?b[c]:a[c]});return l}function K(a){for(var b=0;b<a.childNodes.length;b++){var c=a.childNodes[b];3!==c.nodeType||/\S/.test(c.nodeValue)?1===c.nodeType&&
-K(c):(a.removeChild(c),b--)}}function T(a,b){var c=a.cloneRef.rectRef,d=b.cloneRef.rectRef;return{x:c.left-d.left-b.cloneRef.styleRef.left.border,y:c.top-d.top-b.cloneRef.styleRef.top.border}}function L(a,b){for(var c=[],e=!1;a&&a!==document;a=a.parentNode)c.unshift(a),a.classList.contains(b)&&!e&&(e=a);return-1<c.indexOf(d)?e:!1}function v(a){if(!(1<a.touches.length)){var b=new MouseEvent("touchstart"===a.type?"mousedown":"touchend"===a.type?"mouseup":"mousemove",{view:window,bubbles:!0,cancelable:!0,
-screenX:a.touches[0]?a.touches[0].screenX:0,screenY:a.touches[0]?a.touches[0].screenY:0,clientX:a.touches[0]?a.touches[0].clientX:0,clientY:a.touches[0]?a.touches[0].clientY:0,button:0,buttons:1}),c="touchmove"===a.type?document.elementFromPoint(b.clientX,b.clientY)||document.body:a.target;"dragStart"===m&&a.preventDefault();c.dispatchEvent(b)}}function M(a){return new CustomEvent(a,{bubbles:!0,detail:{dragType:n?"clone":"move",draggedElement:n?h.elref:g,from:{container:c.originalContainer,index:c.originalIndex},
-to:t?{container:c.currentContainer,index:c.currentIndex}:!1}})}function y(a){a.preventDefault();a.stopPropagation();return!1}function N(a){var b=[];Array.prototype.forEach.call(a.childNodes,function(a,c){if(1===a.nodeType){var l=a.getBoundingClientRect();l.index=c;a.classList.contains(d.lmddOptions.draggableItemClass)&&b.push(l)}});return b}function E(a){c.originalContainer=a.parentNode;c.originalNextSibling=a.nextSibling;c.originalIndex=Array.prototype.indexOf.call(a.parentNode.childNodes,a)}function O(){c.previousContainer=
-c.currentContainer;c.currentTarget!==k.target&&(c.currentTarget=k.target,c.currentContainer=L(k.target,d.lmddOptions.containerClass))}function z(){c.currentCoordinates=c.currentContainer?N(c.currentContainer):N(c.originalContainer)}function P(){c.previousPosition=c.currentPosition;if(c.currentContainer){var a=c.currentCoordinates;var b=k.clientY,d=a.length;if(0===d)a=null;else{for(var e=0,f=0,g=-1;e<=d;e++)if(e===d){e--;break}else if(a[e].bottom>b){e--;break}for(;f<=d&&f!==d&&!(a[f].top>b);f++);for(b=
-e+1;b<=f;b++)if(b===f){g=b;break}else if(a[b].left>k.clientX){g=b;break}a=g===d?a[g-1].index+1:a[g].index}c.currentPosition=a}else c.currentPosition=!1}function F(){var a;if(a=c.currentContainer){var b=c.currentContainer;a=g;a.contains(b)||b.classList.contains("lmdd-dispatcher")?a=!1:d.lmddOptions.matchObject?(b=b.dataset.containerType||!1,a=a.dataset.itemType||!1,a=b?a?d.lmddOptions.matchObject[b][a]:d.lmddOptions.matchObject[b]["default"]:d.lmddOptions.matchObject["default"]):a=!0}a?(c.currentContainer.insertBefore(g,
-c.currentContainer.childNodes[c.currentPosition]),c.currentIndex=Array.prototype.indexOf.call(g.parentNode.childNodes,g),n&&!t&&(h.elref.classList.remove("no-display"),h.elref.cloneRef.classList.remove("no-display"),h.elref.cloneRef.classList.add("no-transition"),E(g)),t=!0):d.lmddOptions.revert&&(c.originalContainer.insertBefore(g,c.originalNextSibling),c.currentIndex=c.originalIndex);z();A=k}function G(a){a.cloneRef.rectRef=a.getBoundingClientRect();var b=window.getComputedStyle?getComputedStyle(a,
-null):a.currentStyle;a.cloneRef.styleRef={top:{padding:parseInt(b.paddingTop,10),margin:parseInt(b.marginTop,10),border:parseInt(b.borderTopWidth,10)},left:{padding:parseInt(b.paddingLeft,10),margin:parseInt(b.marginLeft,10),border:parseInt(b.borderLeftWidth,10)}};a.classList.contains("lmdd-block")||Array.prototype.forEach.call(a.childNodes,function(a){1===a.nodeType&&G(a)})}function U(a){var b=a.cloneNode(!0);b.id+="-lmddClone";var c=[],d=[],e=function(a,b){b.push(a);Array.prototype.forEach.call(a.childNodes,
-function(a){e(a,b)})};e(a,c);e(b,d);for(a=0;a<c.length;a++)c[a].cloneRef=d[a]}function Q(a){delete a.cloneRef;Array.prototype.forEach.call(a.childNodes,function(a){Q(a)})}function H(a){V(a);a.classList.contains("lmdd-block")||Array.prototype.forEach.call(a.childNodes,function(a){1===a.nodeType&&H(a)})}function V(a){var b=a.cloneRef,e=a.parentNode.cloneRef;b.style.position="absolute";b.style.webkitBackfaceVisibility="hidden";b.style.width=b.rectRef.width+"px";b.style.height=b.rectRef.height+"px";b.style.display=
-"block";a===d?(b.style.top=b.rectRef.top+window.pageYOffset+"px",b.style.left=b.rectRef.left+window.pageXOffset+"px"):(a=n?c.referenceContainer.cloneRef:c.originalContainer.cloneRef,b.style.transform="translate3d("+(b.rectRef.left-(b===f?a.rectRef.left:e.rectRef.left)-(b===f?a.styleRef.left.border+a.styleRef.left.padding+f.offsetFix.left:e.styleRef.left.border+e.styleRef.left.padding+b.styleRef.left.margin))+"px, "+(b.rectRef.top-(b===f?a.rectRef.top:e.rectRef.top)-(b===f?a.styleRef.top.border+a.styleRef.top.padding+
-f.offsetFix.top:e.styleRef.top.border+e.styleRef.top.padding+b.styleRef.top.margin))+"px,0px)")}function I(){e.style.top=k.pageY-parseInt(e.parentNode.style.top,10)+q.y-r.y+"px";e.style.left=k.pageX-parseInt(e.parentNode.style.left,10)+q.x-r.x+"px"}function w(a){switch(m){case "waitDragStart":"mousedown"===a.type&&0===a.button&&(d=this,k=a,D(window,"mouseup",w,!1,"onDragEnd"),D(document,"mousemove",w,!1,"onDragEnd"),D(document,"scroll",w,!1,"onDragEnd"),m="dragStartTimeout",window.setTimeout(function(){if("dragStartTimeout"===
-m)if(d.lmddOptions.handleClass&&!a.target.classList.contains(d.lmddOptions.handleClass))u();else{var b=L(a.target,d.lmddOptions.draggableItemClass);b?(d.dispatchEvent(new CustomEvent("lmddbeforestart",{bubbles:!0})),r.x=a.clientX-b.getBoundingClientRect().left,r.y=a.clientY-b.getBoundingClientRect().top,W(b),document.body.setCapture&&(document.body.setCapture(!1),p.onDragEnd.push(function(){document.releaseCapture()})),clearInterval(B),B=window.setInterval(X,d.lmddOptions.calcInterval),R.observe(d,
-{childList:!0,subtree:!0}),d.lmddOptions.nativeScroll||a.preventDefault(),d.dispatchEvent(M("lmddstart")),m="dragStart",C.active=!0):u()}},d.lmddOptions.dragstartTimeout));break;case "dragStartTimeout":if(0===J){J++;break}u();break;case "dragStart":if("mousedown"===a.type||"mouseup"===a.type||"mousemove"===a.type&&0===a.buttons){if(!g){u();break}C.active=!1;e.classList.add("gf-transition");var b=e.getBoundingClientRect(),c=b.left-f.rectRef.left;b=b.top-f.rectRef.top;var h=T(g,d);e.style.width=f.rectRef.width+
-"px";e.style.height=f.rectRef.height+"px";e.style.transform="scale(1,1)";e.style.top=h.y+"px";e.style.left=h.x+"px";if(3<Math.abs(c)+Math.abs(b))m="waitDragEnd",p.onTransitionEnd.push(function(){u()});else{u();break}}"mousemove"===a.type&&(k=a,d.lmddOptions.nativeScroll||a.preventDefault(),q.lastX=window.pageXOffset,q.lastY=window.pageYOffset,I());"scroll"===a.type&&(I(),z());break;case "waitDragEnd":"transitionend"===a.type&&p.executeTask("onTransitionEnd"),"mouseup"===a.type&&u()}}function W(a){a.classList.contains("lmdd-clonner")&&
-(n=!0,h=a.parentNode.insertBefore(a.cloneNode(!0),a),h.classList.remove("lmdd-clonner"),a.classList.add("no-display"),h.elref=a);U(d);g=n?h:a;f=g.cloneRef;e=f.cloneNode(!0);"LI"===e.tagName&&(a=document.createElement("ul"),a.appendChild(e),a.style.padding=0,e.style.margin=0,e=a,e.wrapped=!0);x(g,"lmdd-hidden",!0,"onDragEnd");f.classList.add("lmdd-shadow");E(g);c.referenceContainer=c.originalContainer;O();z();window.getSelection().removeAllRanges();x(document.body,"unselectable",!0,"onDragEnd");d.parentNode.appendChild(d.cloneRef);
-p.onDragEnd.push(function(){d.parentNode.removeChild(d.cloneRef);Q(d)});for(a=f;d.cloneRef.contains(a);)a.style.zIndex=0,a=a.parentNode;var b=window.getComputedStyle?getComputedStyle(f,null):f.currentStyle;f.offsetFix={left:parseInt(b.marginLeft,10),top:parseInt(b.marginTop,10),parent:g.parentNode.cloneRef};G(d);H(d);e.classList.add("lmdd-mirror");"width height padding paddingTop paddingBottom paddingLeft paddingRight lineHeight".split(" ").forEach(function(a){e.wrapped?e.childNodes[0].style[a]=b[a]:
-e.style[a]=b[a]});a=d.lmddOptions.mirrorMaxWidth/f.getBoundingClientRect().width;var k=d.lmddOptions.mirrorMinHeight/f.getBoundingClientRect().height;a=Math.min(1,Math.max(a,k));r.x*=a;r.y*=a;e.style.transform="scale("+a+","+a+")";e.style.transformOrigin="0 0";d.cloneRef.appendChild(e);e.addEventListener("transitionend",w,!1);q.lastX=window.pageXOffset;q.lastY=window.pageYOffset;I();x(d,"hidden-layer",!0,"onDragEnd");x(d.cloneRef,"visible-layer",!0,!1)}function X(){d.lmddOptions.nativeScroll||C.updateEvent(k);
-if(A===k||A&&d.lmddOptions.positionDelay&&k.timeStamp-A.timeStamp<d.lmddOptions.calcInterval||"dragStart"!==m)return!1;O();c.currentContainer?c.currentContainer!==c.previousContainer?(z(),P(),F()):(P(),c.currentPosition!==c.previousPosition&&F()):c.previousContainer&&d.lmddOptions.revert&&F()}function u(){R.disconnect();clearInterval(B);B=null;J=0;C.active=!1;n&&!t&&(h.elref.classList.remove("no-display"),h.parentNode.removeChild(h));n&&E(h.elref);p.executeTask("onDragEnd");"dragStartTimeout"!==m&&
-"waitDragStart"!==m&&d.dispatchEvent(M("lmddend"));d.lmddOptions.dataMode&&(t&&n?g.parentNode.removeChild(g):t&&c.originalContainer.insertBefore(g,c.originalNextSibling));n=t=!1;m="waitDragStart"}var Y={containerClass:"lmdd-container",draggableItemClass:"lmdd-draggable",handleClass:!1,dragstartTimeout:50,calcInterval:200,revert:!0,nativeScroll:!1,mirrorMinHeight:100,mirrorMaxWidth:500,matchObject:!1,positionDelay:!1,dataMode:!1},d=null,g=null,f=null,e=null,h=null,n=!1,t=!1,m="waitDragStart",k=null,
-A=null,B=null,q={lastX:window.pageXOffset,lastY:window.pageYOffset,get x(){return window.pageXOffset-q.lastX},get y(){return window.pageYOffset-q.lastY}},r={x:0,y:0},c={currentTarget:!1,originalContainer:!1,originalNextSibling:!1,originalIndex:!1,currentContainer:!1,currentIndex:!1,previousContainer:!1,currentCoordinates:!1,currentPosition:!1,previousPosition:!1,referenceContainer:!1},J=0,R=new MutationObserver(function(a){a.forEach(function(a){0<a.addedNodes.length&&(G(d),H(d))})}),p={executeTask:function(a){p[a].forEach(function(a){a()});
-p[a]=[]},onDragEnd:[],onTransitionEnd:[]},C={event:null,active:!0,sm:20,el:document.documentElement,scrollInvoked:{top:!1,left:!1,bottom:!1,right:!1},get willScroll(){return{top:this.event.clientY<=this.sm&&0<window.pageYOffset,left:this.event.clientX<=this.sm&&0<window.pageXOffset,bottom:this.event.clientY>=this.el.clientHeight-this.sm&&window.pageYOffset<this.el.scrollHeight-this.el.clientHeight,right:this.event.clientX>=this.el.clientWidth-this.sm&&window.pageXOffset<this.el.scrollWidth-this.el.clientWidth}},
-get speed(){return Math.max(0,this.sm+Math.max(0-this.event.clientY,0-this.event.clientX,this.event.clientY-this.el.clientHeight,this.event.clientX-this.el.clientWidth))},updateEvent:function(a){this.event=a;for(var b in this.willScroll)this.willScroll[b]&&!this.scrollInvoked[b]&&this.move(b)},move:function(a){var b=this;this.scrollInvoked[a]=window.setInterval(function(){switch(a){case "top":window.scrollTo(window.pageXOffset,window.pageYOffset-b.speed);break;case "left":window.scrollTo(window.pageXOffset-
-b.speed,window.pageYOffset);break;case "bottom":window.scrollTo(window.pageXOffset,window.pageYOffset+b.speed);break;case "right":window.scrollTo(window.pageXOffset+b.speed,window.pageYOffset)}b.willScroll[a]&&b.active||(clearInterval(b.scrollInvoked[a]),b.scrollInvoked[a]=!1)},16)}};return{set:function(a,b){a.lmdd||(K(a),a.lmdd=!0,a.lmddOptions=S(Y,b),a.addEventListener("mousedown",w,!1),document.addEventListener("drag",y,!1),document.addEventListener("dragstart",y,!1),window.addEventListener("touchstart",
-v),window.addEventListener("touchmove",v,{passive:!1}),window.addEventListener("touchend",v))},unset:function(a){a.lmdd&&(a.removeEventListener("mousedown",w,!1),a.lmdd=!1,delete a.lmddOptions)},kill:function(){document.removeEventListener("drag",y,!1);document.removeEventListener("dragstart",y,!1);window.removeEventListener("touchstart",v);window.removeEventListener("touchmove",v,{passive:!1});window.removeEventListener("touchend",v)}}}();
-
-/**
  * jQuery Part (structure)
  */
 jQuery( document ).ready( function( $ ){
@@ -58,7 +29,7 @@ jQuery( document ).ready( function( $ ){
 					curri = jsps_get_current_tab_selected();
 
 				i++;
-				
+
 				// Add a new future tab.
 				tabs = tabs + '<li><a data-index="' + i + '" role="tab" href="#jsps-tab-container-' + i + '" aria-controls="jsps-tab-container-' + i + '" aria-selected="' + ( i ===curri ? 'true' : 'false' ) + '" tabindex="-1">' + $(this).text() + '</a></li>';
 
@@ -90,110 +61,8 @@ jQuery( document ).ready( function( $ ){
 
 				jsps_set_current_tab( tindex );
 
-				// Do something for the hidden togglable things
-				if ( $('#jsps-tab-container-' + tindex + ' #jsps-nw-list').length ) { 
-					show_hide_incoming_networks();
-				}
-
 				return false;
 			});
-
-			// Init draggable stuff
-			let draggableElement = document.getElementById('jsps-draggable-networks');
-			var networkOrder = [];
-
-			draggableElement.querySelectorAll('.juiz_sps_options_p').forEach(function(el){
-				networkOrder.push(el.dataset.network);
-			});
-
-			var lastOrder = networkOrder;
-
-			lmdd.set(draggableElement, {
-				containerClass: 'juiz-sps-squared-options',
-				draggableItemClass: 'juiz_sps_options_p',
-				handleClass: 'juiz-sps-handle',
-				positionDelay: false,
-			});
-
-			// Observer to check when dragging happens.
-			var observer = new MutationObserver(function (event) {
-
-				// When hidden-layer is removed, dragEvent just ended
-				if ( event[0].target.classList.contains('hidden-layer') === false ) {
-					var isDiff = false;
-					networkOrder = [];
-
-					draggableElement.querySelectorAll('.juiz_sps_options_p').forEach(function(el){
-						networkOrder.push(el.dataset.network);
-					});
-
-					// Check if there is any change of order.
-					for (i = 0; i < lastOrder.length; i++) {
-						if ( lastOrder[i] !== networkOrder[i] ) {
-							isDiff = true;
-							break;
-						}
-					}
-
-					// If there is, do the AJAX request.
-					if ( isDiff ) {
-
-						// To avoid resquet being made is no change.
-						lastOrder = networkOrder;
-
-						// AJAX Post actions on ordering stuff
-						let orderdata = {
-							'action': jsps.networkOrderAction,
-							'nonce' : jsps.networkOrderNonce,
-							'order' : networkOrder,
-						};
-
-						$.post(jsps.ajaxurl, orderdata, function(response) {
-							var notif = document.querySelector('.juiz-sps-notif'),
-								icon = document.querySelector('.juiz-sps-notif-icon i'),
-								text = document.querySelector('.juiz-sps-notif-text'),
-								delay = 3000;
-
-							notif.classList.add('is-visible');
-							notif.setAttribute('aria-live', 'assertive');
-							notif.setAttribute('role', 'alert');
-
-							if ( response.success === true ) {
-								notif.classList.remove('is-error');
-								notif.classList.add('is-success');
-								icon.classList.remove('dashicons-warning');
-								icon.classList.add('dashicons-yes-alt');
-								text.innerHTML = response.data.message;
-							} else {
-								notif.classList.remove('is-success');
-								notif.classList.add('is-error');
-								icon.classList.remove('dashicons-yes-alt');
-								icon.classList.add('dashicons-warning');
-								text.innerHTML = response.data.message;
-								delay = 6000;
-							}
-
-							// Remove notification after a delay
-							setTimeout(function(){
-								notif.classList.remove('is-visible');
-								notif.removeAttribute('aria-live');
-								notif.removeAttribute('role');
-							}, delay);
-
-						});
-					} else {
-						console.info('JuizSPS: No change baby!');
-					}
-				}
-			});
-
-			observer.observe(draggableElement, {
-				attributes: true, 
-				attributeFilter: ['class'],
-				childList: false, 
-				characterData: false
-			});
-
 		} else {
 			console.log('unbuild tabs');
 		}
@@ -287,54 +156,430 @@ jQuery( document ).ready( function( $ ){
 			}
 		}
 	})
-	
 
-	/**
-	 * Show/Hide incoming list of networks.
-	 */
-	const show_btn = document.querySelector('.jsps-show-networks');
-	const showing_list = document.getElementById('jsps-nw-list');
-
-	const show_hide_incoming_networks = function() {
-		if ( show_btn ) {
-			showing_list.classList.remove( 'is-hidden' );
-
-			let sl_height = showing_list.offsetHeight;
-
-			showing_list.classList.add( 'is-hidden' );
-			
-			let open_close_list = function(e) {
-				e.preventDefault();
-
-				if ( showing_list.classList.contains( 'is-hidden' ) ) {
-					show_btn.setAttribute( 'aria-expanded', 'true');
-					setTimeout(function(){
-						showing_list.classList.remove( 'is-hidden' );
-						showing_list.scrollIntoView({behavior: "smooth", block: "center"})
-					}, 275);
-				} else {
-					show_btn.setAttribute( 'aria-expanded', 'false');
-					showing_list.classList.add( 'is-hidden' );;
-				}
-				return false;
-			};
-
-			show_btn.setAttribute( 'aria-controls', show_btn.href.split('#')[1] );
-			show_btn.setAttribute( 'aria-expanded', 'false' );
-
-			showing_list.setAttribute( 'style', '--height:' + sl_height + 'px' );
-
-
-			if ( ! show_btn.getAttribute('haslistener') ) {
-				show_btn.addEventListener( 'click', open_close_list );
-				show_btn.setAttribute( 'haslistener', 'true' );
-			}
-		}
-	}
 
 	// Init stuff
 	juiz_maybe_build_tabs();
-	show_hide_incoming_networks();
+
+	/**
+	 * Order of the networks: drag & drop with the handle, "move" buttons for the keyboard,
+	 * and a switch grouping the selected networks first.
+	 * Every change goes through the same move, announcement and (debounced) save.
+	 *
+	 * @since 2.6.1 Replaces the LMDD library.
+	 */
+	( function() {
+		const list = document.querySelector( '#jsps-draggable-networks .juiz-sps-squared-options' );
+
+		if ( ! list || typeof jsps === 'undefined' ) {
+			return;
+		}
+
+		const container    = list.closest( '.jsps-drag-container' );
+		const reduceMotion = window.matchMedia( '(prefers-reduced-motion: reduce)' );
+		const storageKey   = 'jsps-group-selection';
+		const items        = () => Array.from( list.children ).filter( ( el ) => el.matches( '.juiz_sps_options_p' ) );
+		const getOrder     = () => items().map( ( el ) => el.dataset.network );
+		const isChecked    = ( el ) => el.querySelector( 'input[type="checkbox"]' ).checked;
+
+		let savedOrder = getOrder().join( ',' );
+		let saveTimer  = null;
+		let grouped    = false;
+		let drag       = null;
+
+		/**
+		 * Toast notification of the settings page.
+		 */
+		const notify = function( success, message ) {
+			const notif = document.querySelector( '.juiz-sps-notif:not(.is-inline)' );
+
+			if ( ! notif ) {
+				return;
+			}
+
+			const icon = notif.querySelector( '.juiz-sps-notif-icon i' );
+
+			notif.classList.toggle( 'is-success', success );
+			notif.classList.toggle( 'is-error', ! success );
+			icon.classList.toggle( 'dashicons-yes-alt', success );
+			icon.classList.toggle( 'dashicons-warning', ! success );
+			notif.querySelector( '.juiz-sps-notif-text' ).textContent = message;
+			notif.classList.add( 'is-visible' );
+
+			clearTimeout( notify.timer );
+			notify.timer = setTimeout( () => notif.classList.remove( 'is-visible' ), success ? 3000 : 6000 );
+		};
+
+		/**
+		 * Saves the order once the changes stop (one request for a series of moves).
+		 * The hidden `juiz_sps_order[]` fields follow the DOM, so "Save Changes" also keeps it.
+		 */
+		const scheduleSave = function() {
+			clearTimeout( saveTimer );
+			saveTimer = setTimeout( function() {
+				const order = getOrder();
+
+				if ( order.join( ',' ) === savedOrder ) {
+					return;
+				}
+
+				jQuery.post( jsps.ajaxurl, {
+					action: jsps.networkOrderAction,
+					nonce: jsps.networkOrderNonce,
+					order: order,
+				} ).done( function( response ) {
+					if ( response && response.success ) {
+						savedOrder = order.join( ',' );
+					}
+					notify( !! ( response && response.success ), response && response.data ? response.data.message : jsps.orderError );
+				} ).fail( function() {
+					notify( false, jsps.orderError );
+				} );
+			}, 700 );
+		};
+
+		/**
+		 * Moves an item before `ref` (null: at the end), keeping the focus inside it.
+		 */
+		const place = function( item, ref ) {
+			const focused = item.contains( document.activeElement ) ? document.activeElement : null;
+
+			if ( typeof list.moveBefore === 'function' ) {
+				list.moveBefore( item, ref );
+			} else {
+				list.insertBefore( item, ref );
+			}
+
+			if ( focused && document.activeElement !== focused ) {
+				focused.focus();
+			}
+		};
+
+		/**
+		 * FLIP animation of the items moved by `mutate`. `skip` is the dragged item.
+		 */
+		const flip = function( mutate, skip ) {
+			const els   = items();
+			const first = new Map( els.map( ( el ) => [ el, el.getBoundingClientRect() ] ) );
+
+			mutate();
+
+			if ( reduceMotion.matches || typeof Element.prototype.animate !== 'function' ) {
+				return;
+			}
+
+			els.forEach( function( el ) {
+				if ( el === skip ) {
+					return;
+				}
+
+				el.getAnimations().forEach( ( a ) => a.cancel() );
+
+				const a  = first.get( el );
+				const b  = el.getBoundingClientRect();
+				const dx = a.left - b.left;
+				const dy = a.top - b.top;
+
+				if ( dx || dy ) {
+					el.animate( [ { transform: 'translate(' + dx + 'px, ' + dy + 'px)' }, { transform: 'none' } ], { duration: 200, easing: 'ease-out' } );
+				}
+			} );
+		};
+
+		/**
+		 * Polite announcement of the new position of an item.
+		 */
+		const status = document.createElement( 'p' );
+		status.className = 'screen-reader-text';
+		status.setAttribute( 'aria-live', 'polite' );
+		container.appendChild( status );
+
+		const announce = function( item ) {
+			const els = items();
+
+			status.textContent = jsps.orderPosition
+				.replace( '%1$s', item.dataset.name )
+				.replace( '%2$d', els.indexOf( item ) + 1 )
+				.replace( '%3$d', els.length );
+		};
+
+		/**
+		 * Index range an item can move in: the whole list, or its group when grouped.
+		 */
+		const bounds = function( item, els ) {
+			if ( ! grouped ) {
+				return [ 0, els.length - 1 ];
+			}
+
+			const checked = els.filter( isChecked ).length;
+
+			return isChecked( item ) ? [ 0, checked - 1 ] : [ checked, els.length - 1 ];
+		};
+
+		const updateButtons = function() {
+			const els = items();
+
+			els.forEach( function( item, i ) {
+				const [ min, max ] = bounds( item, els );
+
+				item.querySelector( '.jsps-order-button[data-move="-1"]' ).setAttribute( 'aria-disabled', i <= min ? 'true' : 'false' );
+				item.querySelector( '.jsps-order-button[data-move="1"]' ).setAttribute( 'aria-disabled', i >= max ? 'true' : 'false' );
+			} );
+		};
+
+		const orderChanged = function() {
+			updateButtons();
+			scheduleSave();
+		};
+
+		/**
+		 * Selected networks first, each group keeping its order.
+		 *
+		 * @return {boolean} True if the order changed.
+		 */
+		const applyGroup = function() {
+			const els    = items();
+			const sorted = els.filter( isChecked ).concat( els.filter( ( el ) => ! isChecked( el ) ) );
+
+			if ( sorted.every( ( el, i ) => el === els[ i ] ) ) {
+				return false;
+			}
+
+			flip( () => sorted.forEach( ( el ) => place( el, null ) ) );
+
+			return true;
+		};
+
+		/**
+		 * Keyboard (buttons): one step backward (-1) or forward (1).
+		 */
+		const move = function( item, delta ) {
+			const els = items();
+			const i   = els.indexOf( item );
+			const j   = i + delta;
+			const [ min, max ] = bounds( item, els );
+
+			if ( j < min || j > max ) {
+				return;
+			}
+
+			flip( () => place( item, delta < 0 ? els[ j ] : els[ j ].nextElementSibling ) );
+			orderChanged();
+			announce( item );
+		};
+
+		// "Move" buttons, before the handle of each item.
+		items().forEach( function( item ) {
+			const wrap = document.createElement( 'span' );
+			wrap.className = 'jsps-order-buttons';
+
+			[ [ -1, jsps.orderBackward, 'arrow-left-alt2' ], [ 1, jsps.orderForward, 'arrow-right-alt2' ] ].forEach( function( def ) {
+				const button = document.createElement( 'button' );
+				const icon   = document.createElement( 'span' );
+
+				button.type          = 'button';
+				button.className     = 'jsps-order-button';
+				button.dataset.move  = def[0];
+				button.setAttribute( 'aria-label', def[1].replace( '%s', item.dataset.name ) );
+				icon.className = 'dashicons dashicons-' + def[2];
+				icon.setAttribute( 'aria-hidden', 'true' );
+				button.appendChild( icon );
+				wrap.appendChild( button );
+			} );
+
+			item.insertBefore( wrap, item.querySelector( '.juiz-sps-handle' ) );
+		} );
+
+		list.addEventListener( 'click', function( e ) {
+			const button = e.target.closest( '.jsps-order-button' );
+
+			if ( button && button.getAttribute( 'aria-disabled' ) !== 'true' ) {
+				move( button.closest( '.juiz_sps_options_p' ), parseInt( button.dataset.move, 10 ) );
+			}
+		} );
+
+		// The buttons are shown as soon as the keyboard is used (and always when focused).
+		document.addEventListener( 'keydown', function( e ) {
+			if ( e.key === 'Tab' ) {
+				container.classList.add( 'is-keyboard' );
+			}
+		} );
+		document.addEventListener( 'pointerdown', function( e ) {
+			if ( e.pointerType === 'mouse' ) {
+				container.classList.remove( 'is-keyboard' );
+			}
+		} );
+
+		// "Group the selection" switch: a display preference of this browser, not a setting.
+		const switchWrap = document.createElement( 'p' );
+		const toggle     = document.createElement( 'button' );
+		const track      = document.createElement( 'span' );
+		const text       = document.createElement( 'span' );
+
+		switchWrap.className = 'jsps-group-switch-wrap';
+		toggle.type          = 'button';
+		toggle.className     = 'jsps-group-switch';
+		toggle.setAttribute( 'role', 'switch' );
+		track.className      = 'jsps-switch-track';
+		track.setAttribute( 'aria-hidden', 'true' );
+		text.textContent     = jsps.groupSelection;
+		toggle.append( track, text );
+		switchWrap.appendChild( toggle );
+		container.parentNode.insertBefore( switchWrap, container );
+
+		const setGrouped = function( value ) {
+			grouped = value;
+			toggle.setAttribute( 'aria-checked', value ? 'true' : 'false' );
+
+			try {
+				window.localStorage.setItem( storageKey, value ? '1' : '0' );
+			} catch ( e ) {}
+
+			if ( value && applyGroup() ) {
+				scheduleSave();
+			}
+			updateButtons();
+		};
+
+		toggle.addEventListener( 'click', () => setGrouped( ! grouped ) );
+
+		list.addEventListener( 'change', function( e ) {
+			if ( grouped && e.target.matches( 'input[type="checkbox"]' ) ) {
+				if ( applyGroup() ) {
+					scheduleSave();
+					announce( e.target.closest( '.juiz_sps_options_p' ) );
+				}
+				updateButtons();
+			}
+		} );
+
+		let stored = false;
+		try {
+			stored = window.localStorage.getItem( storageKey ) === '1';
+		} catch ( e ) {}
+		setGrouped( stored );
+
+		/**
+		 * Drag & drop with the handle (mouse, pen and touch).
+		 * The item follows the pointer and takes the place of the item it hovers.
+		 */
+		const follow = function() {
+			const op  = drag.item.offsetParent;
+			const opr = op.getBoundingClientRect();
+			const x   = drag.x - drag.grabX - opr.left - op.clientLeft - drag.item.offsetLeft;
+			const y   = drag.y - drag.grabY - opr.top - op.clientTop - drag.item.offsetTop;
+
+			drag.item.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+
+			// Hovered item, from the layout positions (not affected by the animations).
+			const px   = drag.x - opr.left - op.clientLeft;
+			const py   = drag.y - opr.top - op.clientTop;
+			const els  = items();
+			const over = els.find( ( el ) => el !== drag.item && px >= el.offsetLeft && px < el.offsetLeft + el.offsetWidth && py >= el.offsetTop && py < el.offsetTop + el.offsetHeight );
+
+			if ( over ) {
+				const from = els.indexOf( drag.item );
+				const to   = els.indexOf( over );
+
+				flip( () => place( drag.item, to > from ? over.nextElementSibling : over ), drag.item );
+				follow();
+			}
+		};
+
+		// Scrolls the page when the pointer is near the top or bottom of the window.
+		const autoScroll = function() {
+			if ( ! drag ) {
+				return;
+			}
+
+			const edge  = 60;
+			const speed = drag.y < edge ? drag.y - edge : ( drag.y > window.innerHeight - edge ? drag.y - window.innerHeight + edge : 0 );
+
+			if ( speed ) {
+				window.scrollBy( 0, Math.round( speed / 3 ) );
+				follow();
+			}
+
+			drag.frame = window.requestAnimationFrame( autoScroll );
+		};
+
+		const endDrag = function( cancel ) {
+			if ( ! drag ) {
+				return;
+			}
+
+			const { item, start, startOrder } = drag;
+
+			window.cancelAnimationFrame( drag.frame );
+			drag = null;
+
+			if ( cancel ) {
+				flip( () => place( item, items().filter( ( el ) => el !== item )[ start ] || null ), item );
+			}
+
+			// Back from the pointer to its place.
+			const current = item.style.transform;
+			item.style.transform = '';
+			item.classList.remove( 'is-dragging' );
+			container.classList.remove( 'is-sorting' );
+
+			if ( current && ! reduceMotion.matches && typeof item.animate === 'function' ) {
+				item.animate( [ { transform: current }, { transform: 'none' } ], { duration: 180, easing: 'ease-out' } );
+			}
+
+			if ( getOrder().join( ',' ) !== startOrder ) {
+				if ( grouped ) {
+					applyGroup();
+				}
+				orderChanged();
+			}
+		};
+
+		list.addEventListener( 'pointerdown', function( e ) {
+			const handle = e.target.closest( '.juiz-sps-handle' );
+
+			if ( ! handle || drag || ! e.isPrimary || e.button !== 0 ) {
+				return;
+			}
+
+			const item = handle.closest( '.juiz_sps_options_p' );
+			const rect = item.getBoundingClientRect();
+
+			e.preventDefault();
+			handle.setPointerCapture( e.pointerId );
+
+			drag = {
+				item: item,
+				pointer: e.pointerId,
+				x: e.clientX,
+				y: e.clientY,
+				grabX: e.clientX - rect.left,
+				grabY: e.clientY - rect.top,
+				start: items().indexOf( item ),
+				startOrder: getOrder().join( ',' ),
+			};
+
+			item.classList.add( 'is-dragging' );
+			container.classList.add( 'is-sorting' );
+			drag.frame = window.requestAnimationFrame( autoScroll );
+		} );
+
+		list.addEventListener( 'pointermove', function( e ) {
+			if ( drag && e.pointerId === drag.pointer ) {
+				drag.x = e.clientX;
+				drag.y = e.clientY;
+				follow();
+			}
+		} );
+
+		list.addEventListener( 'pointerup', ( e ) => drag && e.pointerId === drag.pointer && endDrag( false ) );
+		list.addEventListener( 'pointercancel', ( e ) => drag && e.pointerId === drag.pointer && endDrag( true ) );
+		document.addEventListener( 'keydown', function( e ) {
+			if ( drag && e.key === 'Escape' ) {
+				endDrag( true );
+			}
+		} );
+	} )();
 
 	$(window).on('resize', function(){
 		window.requestAnimationFrame( juiz_maybe_build_tabs );
