@@ -4,8 +4,8 @@ Contributors: CreativeJuiz
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=P39NJPCWVXGDY&lc=FR&item_name=Juiz%20Social%20Post%20Sharer%20%2d%20WP%20Plugin&item_number=%23wp%2djsps&currency_code=EUR&bn=PP%2dDonationsBF%3abtn_donate_SM%2egif%3aNonHosted
 Tags: social, buttons, share, sharing, network
 Requires at least: 4.6
-Tested up to: 6.9.1
-Stable tag: 2.5.0
+Tested up to: 7.1
+Stable tag: 2.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -557,6 +557,9 @@ Find my plugins at <a href="http://profiles.wordpress.org/creativejuiz/">http://
 
 
 == Upgrade Notice ==
+
+= 2.6.0 =
+Messenger, LINE, Microsoft Teams and XING buttons, a "Most shared posts" dashboard widget, editable counters, a native block editor panel, and a visible keyboard focus in every skin.
 
 = 2.5.0 =
 SVG icons for all the networks (new "How to display the icons?" option, Automatic for new installs). Existing sites keep the icon font until they switch.
