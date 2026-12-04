@@ -117,7 +117,7 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 		 * @hook juiz_sps_total_count_word
 		 * 
 	 	 * @since  1.0.0 First version
-	 	 * @param  {string}  $text="Total: "        The text to be used.
+	 	 * @param  {string}  [$text="Total: "]      The text to be used.
 	 	 * @return {string}  The translated word "Total: " or another one.
 		 */
 		$total_word = apply_filters( 'juiz_sps_total_count_word', __( 'Total: ', 'juiz-social-post-sharer' ) );
