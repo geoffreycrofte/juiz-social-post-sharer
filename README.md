@@ -212,6 +212,8 @@ Find my plugins at <a href="http://profiles.wordpress.org/creativejuiz/">http://
 * **Dashboard widget**: the most shared posts. Idea and first version by Nicolas Guitton.
 * **Sort posts by shares**: `orderby=jsps_shares` in a `WP_Query` or in an archive URL.
 * **Edit the counters** of a post in its "Sharing buttons" box (editors and administrators).
+* **Block editor**: "Sharing buttons" is now a native panel of the sidebar, and the block works in the iframe editor (API v3).
+* **Accessibility**: every skin now shows a visible keyboard focus on the buttons, even when the theme removes it.
 * New filters: `jsps_dashboard_widget_max_posts`, `jsps_dashboard_widget_cache_duration`, `jsps_dashboard_widget_capability`, `jsps_edit_counters_capability`, `jsps_facebook_app_id`.
 
 ### 2.5.0
