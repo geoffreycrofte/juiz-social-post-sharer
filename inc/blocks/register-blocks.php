@@ -9,6 +9,7 @@ if ( function_exists( 'register_block_type' ) ) {
     // Hook server side rendering into render callback
     register_block_type(
         'nobs/share-buttons', [
+            'api_version'     => 3, // Since 2.6.0: works in the iframe editor.
             'render_callback' => 'nobs_share_buttons_block_callback',
             'attributes'  => array(
                 'counters' => array(
@@ -34,6 +35,18 @@ if ( function_exists( 'register_block_type' ) ) {
         ]
     );
 }
+
+/**
+ * Styles of the buttons inside the block editor (the iframe gets the `enqueue_block_assets` styles).
+ *
+ * @since 2.6.0
+ */
+function nobs_share_buttons_block_editor_styles() {
+    if ( is_admin() ) {
+        jsps_enqueue_skin_style();
+    }
+}
+add_action( 'enqueue_block_assets', 'nobs_share_buttons_block_editor_styles' );
 
 function nobs_share_buttons_block_callback( $attributes ) {
 

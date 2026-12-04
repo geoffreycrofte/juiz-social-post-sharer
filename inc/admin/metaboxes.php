@@ -14,21 +14,16 @@ if ( ! function_exists( 'juiz_sps_metaboxes' ) ) {
 	 * @since  1.3.0
 	 */
 	function juiz_sps_metaboxes(){
-		$options = jsps_get_option();
-		$pts	 = get_post_types( array( 'public'=> true, 'show_ui' => true, '_builtin' => true ) );
-		$cpts	 = get_post_types( array( 'public'=> true, 'show_ui' => true, '_builtin' => false ) );
+		$types = array_intersect(
+			jsps_get_settings_post_types(),
+			get_post_types( array( 'public' => true, 'show_ui' => true ) )
+		);
 
-		if ( is_array( $options['juiz_sps_display_in_types'] ) ) {
-			foreach ( $pts as $pt ) {
-				if ( in_array( $pt, $options['juiz_sps_display_in_types'] ) ) {
-					add_meta_box( 'jsps_hide_buttons', __( 'Sharing buttons', 'juiz-social-post-sharer' ), 'jsps_hide_buttons_f', $pt, 'side', 'default' );
-				}
-			}
-			foreach ( $cpts as $cpt ) {
-				if ( in_array( $cpt, $options['juiz_sps_display_in_types'] ) ) {
-					add_meta_box( 'jsps_hide_buttons', __( 'Sharing buttons', 'juiz-social-post-sharer' ), 'jsps_hide_buttons_f', $cpt, 'side', 'default' );
-				}
-			}
+		// Since 2.6.0, the block editor (WP 6.6+) shows a native panel instead (see src/post-panel.js).
+		$args = array( '__back_compat_meta_box' => jsps_has_editor_panel() );
+
+		foreach ( $types as $type ) {
+			add_meta_box( 'jsps_hide_buttons', __( 'Sharing buttons', 'juiz-social-post-sharer' ), 'jsps_hide_buttons_f', $type, 'side', 'default', $args );
 		}
 	}
 	add_action( 'add_meta_boxes', 'juiz_sps_metaboxes' );
@@ -44,29 +39,16 @@ if ( ! function_exists( 'jsps_hide_buttons_f' ) ) {
 	}
 }
 
-if ( ! function_exists( 'jsps_can_edit_counters' ) ) {
+if ( ! function_exists( 'jsps_has_editor_panel' ) ) {
 	/**
-	 * Whether the current user can edit the share counters of a post.
+	 * Whether the block editor shows the native "Sharing buttons" panel (needs `wp.editor.PluginDocumentSettingPanel`).
 	 *
-	 * @param  (int) $post_id The post ID.
 	 * @return (boolean)
 	 *
 	 * @since  2.6.0
 	 */
-	function jsps_can_edit_counters( $post_id ) {
-		/**
-		 * Capability needed to edit the share counters of a post, in the "Sharing buttons" box of the editor.
-		 * The user must be able to edit the post too. Return '' to disable the counters edition.
-		 *
-		 * @hook jsps_edit_counters_capability
-		 *
-		 * @since  2.6.0 First version
-		 * @param  {string} $capability=edit_others_posts The capability.
-		 * @return {string} The capability, or '' to disable the counters edition.
-		 */
-		$capability = (string) apply_filters( 'jsps_edit_counters_capability', 'edit_others_posts' );
-
-		return '' !== $capability && current_user_can( $capability ) && current_user_can( 'edit_post', $post_id );
+	function jsps_has_editor_panel() {
+		return version_compare( get_bloginfo( 'version' ), '6.6', '>=' );
 	}
 }
 
@@ -85,23 +67,15 @@ if ( ! function_exists( 'jsps_counters_metabox_fields' ) ) {
 			return;
 		}
 
-		$options  = jsps_get_option();
-		$counters = jsps_get_post_counters( $post->ID );
-		$networks = jsps_get_displayable_networks(
-			isset( $options['juiz_sps_networks'] ) ? $options['juiz_sps_networks'] : array(),
-			isset( $options['juiz_sps_order'] ) ? $options['juiz_sps_order'] : array()
-		);
+		$networks = jsps_get_editable_counters( $post->ID );
+		$total    = array_sum( wp_list_pluck( $networks, 'count' ) );
 
 		$fields = '';
-		foreach ( $networks as $slug => $network ) {
-			$count = isset( $counters[ $slug ] ) ? (int) $counters[ $slug ] : 0;
-
-			if ( 0 === $count && empty( $network['visible'] ) ) {
-				continue;
-			}
-
+		foreach ( $networks as $network ) {
+			$slug    = $network['slug'];
+			$count   = $network['count'];
 			$id      = 'jsps_counter_' . sanitize_key( $slug );
-			$fields .= '<p class="jsps-counter-field"><label for="' . esc_attr( $id ) . '">' . esc_html( isset( $network['name'] ) ? $network['name'] : $slug ) . '</label> '
+			$fields .= '<p class="jsps-counter-field"><label for="' . esc_attr( $id ) . '">' . esc_html( $network['name'] ) . '</label> '
 				. '<input type="number" min="0" step="1" inputmode="numeric" class="small-text" id="' . esc_attr( $id ) . '" name="jsps_counters[' . esc_attr( $slug ) . ']" value="' . esc_attr( $count ) . '">'
 				. '<input type="hidden" name="jsps_counters_orig[' . esc_attr( $slug ) . ']" value="' . esc_attr( $count ) . '"></p>';
 		}
@@ -113,8 +87,8 @@ if ( ! function_exists( 'jsps_counters_metabox_fields' ) ) {
 		echo '<details class="jsps-counters-edit"><summary>' . esc_html(
 			sprintf(
 				/* translators: %s: number of shares. */
-				_n( 'Share counters (%s share)', 'Share counters (%s shares)', jsps_sum_counters( $counters ), 'juiz-social-post-sharer' ),
-				number_format_i18n( jsps_sum_counters( $counters ) )
+				_n( 'Share counters (%s share)', 'Share counters (%s shares)', $total, 'juiz-social-post-sharer' ),
+				number_format_i18n( $total )
 			)
 		) . '</summary>';
 		echo '<p class="description">' . esc_html__( 'Correct the number of shares counted for each network. Only the numbers you change are saved.', 'juiz-social-post-sharer' ) . '</p>';
@@ -162,34 +136,10 @@ if ( ! function_exists( 'jsps_save_counters_metabox' ) ) {
 			return;
 		}
 
-		$submitted  = wp_unslash( $_POST['jsps_counters'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each value is cast below.
-		$original   = isset( $_POST['jsps_counters_orig'] ) && is_array( $_POST['jsps_counters_orig'] ) ? wp_unslash( $_POST['jsps_counters_orig'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-		$registered = jsps_get_all_registered_networks();
-		$counters   = get_post_meta( $post_id, JSPS_COUNTERS_META, true );
-		$counters   = is_array( $counters ) ? $counters : array();
-		$changed    = false;
+		$submitted = wp_unslash( $_POST['jsps_counters'] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each value is cast in jsps_apply_counters_changes().
+		$original  = isset( $_POST['jsps_counters_orig'] ) && is_array( $_POST['jsps_counters_orig'] ) ? wp_unslash( $_POST['jsps_counters_orig'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 
-		foreach ( $submitted as $slug => $value ) {
-			$slug = sanitize_key( (string) $slug );
-
-			if ( ! isset( $registered[ $slug ] ) || is_array( $value ) || ! is_numeric( $value ) ) {
-				continue;
-			}
-
-			$value = max( 0, (int) $value );
-
-			if ( isset( $original[ $slug ] ) && ! is_array( $original[ $slug ] ) && (int) $original[ $slug ] === $value ) {
-				continue;
-			}
-
-			$counters[ $slug ] = $value;
-			$changed           = true;
-		}
-
-		if ( $changed ) {
-			jsps_save_post_counters( $post_id, $counters );
-			delete_transient( 'jsps-most-shared-posts' );
-		}
+		jsps_apply_counters_changes( $post_id, $submitted, $original );
 	}
 }
 // save datas

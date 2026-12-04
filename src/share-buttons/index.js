@@ -1,11 +1,9 @@
 import { registerBlockType } from '@wordpress/blocks';
-import { __ } from '@wordpress/i18n';
-import { dateI18n, format, __experimentalGetSettings } from '@wordpress/date';
-import { setState } from '@wordpress/compose';
 
 import edit from './edit';
 
 registerBlockType( 'nobs/share-buttons', {
+    apiVersion: 3,
     title: 'Nobs • Share Buttons (beta)',
     icon: 'share',
     category: 'layout',

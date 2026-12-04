@@ -73,3 +73,46 @@ function jsps_get_custom_skins( $custom_skins = array() ) {
 	// TODO: check array structure to pop error.
 	return $custom_skins;
 }
+
+if ( ! function_exists( 'jsps_enqueue_skin_style' ) ) {
+	/**
+	 * Enqueues the CSS of the buttons skin chosen in the settings,
+	 * unless the settings say the theme brings its own buttons CSS.
+	 *
+	 * @return void
+	 *
+	 * @since  2.6.0 Extracted from jsps_enqueue_front_assets(), also used in the block editor.
+	 */
+	function jsps_enqueue_skin_style() {
+		/**
+		 * Adds to the `wp_enqueue_style()` the JSPS CSS.
+		 *
+		 * @hook juiz_sps_use_default_css
+		 *
+	 	 * @since  1.3.3.7 First version
+	 	 * @param  {boolean}  $is_used=true `true` to use the CSS, `false` remove it.
+	 	 * @return {boolean} `true` to use the CSS, `false` to remove it, and use CSS in your own way. Know that your can create a folder `juiz-sps/` in your WP Theme to add the button's skin into the available skins within the administration. See the tutorial "{@tutorial create-buttons-skin}"
+	 	 * @tutorial create-buttons-skin
+		 */
+		if ( ! apply_filters( 'juiz_sps_use_default_css', true ) ) {
+			return;
+		}
+
+		$options = jsps_get_option();
+
+		// Also deactivate buttons' CSS if option juiz_sps_css_files equal buttons or both.
+		if ( ! is_array( $options ) || ! isset( $options['juiz_sps_style'] ) || ( isset( $options['juiz_sps_css_files'] ) && in_array( $options['juiz_sps_css_files'], array( 'both', 'buttons' ), true ) ) ) {
+			return;
+		}
+
+		$prefix       = ( defined( 'WP_DEBUG' ) && WP_DEBUG === true ) ? '' : '.min';
+		$core_skins   = jsps_get_core_skins();
+		$current_slug = $options['juiz_sps_style'];
+
+		// The theme folder is only scanned for custom skins (not on every page view).
+		$all_skins = isset( $core_skins[ $current_slug ] ) ? $core_skins : $core_skins + jsps_get_custom_skins();
+		$css_file  = isset( $all_skins[ $current_slug ]['css_url'] ) ? $all_skins[ $current_slug ]['css_url'] : JUIZ_SPS_SKINS_FOLDER . $current_slug . '/style' . $prefix . '.css';
+
+		wp_enqueue_style( 'juiz_sps_styles', $css_file, false, JUIZ_SPS_VERSION, 'all' );
+	}
+}

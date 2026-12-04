@@ -27,6 +27,7 @@ if ( ! function_exists( 'jsps_load_custom_wp_admin_assets' ) ) {
 			    $asset_file['dependencies'],
 			    $asset_file['version']
 			);
+			wp_set_script_translations( 'nobs-gutenberg-script', 'juiz-social-post-sharer' );
 		}
 
 		// if not on the plugin's pages, do not include the CSS and JS files.

@@ -49,6 +49,7 @@ include_once( 'inc/register-networks.php'             );
 include_once( 'inc/utilities.php'                     );
 include_once( 'inc/icons.php'                         );
 include_once( 'inc/counters.php'                      );
+include_once( 'inc/post-settings.php'                 );
 
 // Include the admin files in admin and when it's not an AJAX request.
 if ( is_admin() || ( defined( 'DOING_AJAX' ) && ! DOING_AJAX ) ) {
