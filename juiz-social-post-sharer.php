@@ -3,7 +3,7 @@
 	Plugin URI: http://wordpress.org/extend/plugins/juiz-social-post-sharer/
 	Description: Add buttons after (or before, or both) your posts to allow visitors share your content (includes no JavaScript mode). You can also use <code>juiz_sps($array)</code> template function or <code>[juiz_sps]</code> shortcode. For more informations see the setting page located in <strong>Settings</strong> submenu.
 	Author: Geoffrey Crofte
-	Version: 2.5.0
+	Version: 2.6.0
 	Author URI: https://geoffrey.crofte.fr/en
 	License: GPLv2 or later
 	Text Domain: juiz-social-post-sharer
@@ -32,7 +32,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'JUIZ_SPS_PLUGIN_NAME',	  'Nobs • Share Buttons' );
-define( 'JUIZ_SPS_VERSION',		  '2.5.0' );
+define( 'JUIZ_SPS_VERSION',		  '2.6.0' );
 define( 'JUIZ_SPS_FILE',		  __FILE__ );
 define( 'JUIZ_SPS_DIRNAME',		  basename( dirname( __FILE__ ) ) );
 define( 'JUIZ_SPS_PLUGIN_URL',	  plugin_dir_url( __FILE__ ));
@@ -48,6 +48,8 @@ include_once( 'inc/register-network.php'              );
 include_once( 'inc/register-networks.php'             );
 include_once( 'inc/utilities.php'                     );
 include_once( 'inc/icons.php'                         );
+include_once( 'inc/counters.php'                      );
+include_once( 'inc/post-settings.php'                 );
 
 // Include the admin files in admin and when it's not an AJAX request.
 if ( is_admin() || ( defined( 'DOING_AJAX' ) && ! DOING_AJAX ) ) {
@@ -57,6 +59,7 @@ if ( is_admin() || ( defined( 'DOING_AJAX' ) && ! DOING_AJAX ) ) {
 	include_once( 'inc/admin/metaboxes.php'         );
 	include_once( 'inc/admin/enqueues.php'          );
 	include_once( 'inc/admin/welcome.php'           );
+	include_once( 'inc/admin/dashboard-widgets.php' );
 }
 
 if ( is_admin() ) {

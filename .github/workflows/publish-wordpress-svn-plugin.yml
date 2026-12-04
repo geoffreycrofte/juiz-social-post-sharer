@@ -5,6 +5,9 @@ on:
     tags:
     - "v*"
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -12,13 +15,14 @@ jobs:
     steps:
       # 1. Checkout the code from the repository
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
 
-      # 2. Run the WordPress Plugin Deploy action
+      # 2. Run the WordPress Plugin Deploy action (pinned: it receives the SVN credentials)
       - name: WordPress Plugin Deploy
-        uses: nk-o/action-wordpress-plugin-deploy@master
+        uses: nk-o/action-wordpress-plugin-deploy@99c3fd60a0d5346875049f7da4c107f8bb5a4e1f # master
         env:
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
-          SOURCE_DIR: 
           SLUG: juiz-social-post-sharer

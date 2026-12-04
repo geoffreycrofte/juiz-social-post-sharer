@@ -286,7 +286,7 @@ add_action( 'wp_ajax_nopriv_jsps-click-count', 'jsps_ajax_click_count' );
  * @since  2.3.8
  */
 function jsps_get_post_counters( $post_id, $networks = null ) {
-	$counters = get_post_meta( $post_id, '_jsps_counters', true );
+	$counters = get_post_meta( $post_id, JSPS_COUNTERS_META, true );
 	$counters = is_array( $counters ) ? $counters : array();
 	$networks = null === $networks ? jsps_get_all_registered_networks() : $networks;
 
@@ -317,18 +317,16 @@ function jsps_ajax_click_count() {
 		wp_send_json_error( array( 3, 'Unknown network.' ) );
 	}
 
-	$counters = get_post_meta( $post->ID, '_jsps_counters', true );
+	$counters = get_post_meta( $post->ID, JSPS_COUNTERS_META, true );
 	$counters = is_array( $counters ) ? $counters : array();
 
 	$nb = ( isset( $counters[ $network ] ) ? (int) $counters[ $network ] : 0 ) + 1;
 	$counters[ $network ] = $nb;
 
-	// Update post meta info - It's auto serialized.
-	if ( update_post_meta( $post->ID, '_jsps_counters', $counters ) ) {
-		wp_send_json_success( array( 'Count increment successful', $network, $nb, jsps_get_post_counters( $post->ID ) ) );
-	}
+	// Counters and their total (since 2.6.0, to sort posts by shares).
+	jsps_save_post_counters( $post->ID, $counters );
 
-	wp_send_json_error( array( 5, 'Error trying to update the count number. Sorry for that.' ) );
+	wp_send_json_success( array( 'Count increment successful', $network, $nb, jsps_get_post_counters( $post->ID ) ) );
 }
 
 /**

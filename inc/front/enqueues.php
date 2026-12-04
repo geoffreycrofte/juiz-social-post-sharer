@@ -93,30 +93,7 @@ if ( ! function_exists( 'jsps_enqueue_front_assets' ) ) {
 		$done   = true;
 		$prefix = ( defined('WP_DEBUG') && WP_DEBUG === true ) ? '' : '.min';
 
-		/**
-		 * Adds to the `wp_enqueue_style()` the JSPS CSS.
-		 *
-		 * @hook juiz_sps_use_default_css
-		 *
-	 	 * @since  1.3.3.7 First version
-	 	 * @param  {boolean}  $is_used=true `true` to use the CSS, `false` remove it.
-	 	 * @return {boolean} `true` to use the CSS, `false` to remove it, and use CSS in your own way. Know that your can create a folder `juiz-sps/` in your WP Theme to add the button's skin into the available skins within the administration. See the tutorial "{@tutorial create-buttons-skin}"
-	 	 * @tutorial create-buttons-skin
-		 */
-		// Also deactivate buttons' CSS if option juiz_sps_css_files equal buttons or both
-		if ( isset( $juiz_sps_options['juiz_sps_style'] ) && apply_filters( 'juiz_sps_use_default_css', true ) && ! ( isset( $juiz_sps_options['juiz_sps_css_files'] ) && in_array( $juiz_sps_options['juiz_sps_css_files'], array( 'both', 'buttons' ) ) ) ) {
-
-			$core_skins   = jsps_get_core_skins();
-			$current_slug = $juiz_sps_options['juiz_sps_style'];
-
-			// The theme folder is only scanned for custom skins (not on every page view).
-			$all_skins = isset( $core_skins[ $current_slug ] ) ? $core_skins : $core_skins + jsps_get_custom_skins();
-
-			$css_file = isset( $all_skins[ $current_slug ]['css_url'] ) ? $all_skins[ $current_slug ]['css_url'] : JUIZ_SPS_SKINS_FOLDER . $current_slug . '/style' . $prefix . '.css';
-
-			// The CSS file for theme.
-			wp_enqueue_style( 'juiz_sps_styles', $css_file, false, JUIZ_SPS_VERSION, 'all' );
-		}
+		jsps_enqueue_skin_style();
 
 		if (
 			( isset( $juiz_sps_options['juiz_sps_networks']['mail'] ) && isset( $juiz_sps_options['juiz_sps_networks']['mail'][0] ) && $juiz_sps_options['juiz_sps_networks']['mail'][0] === 1 )

@@ -470,3 +470,12 @@ Version: Styles v6 (Design and CSS by Fandia - http://fandia.w.pw)
 	flex-shrink: 0;
 	filter: drop-shadow(1px 1px 1px rgba(0,0,0,.35));
 }
+
+/**
+ * Visible keyboard focus, even when the theme removes it (since 2.6.0).
+ * Drawn inside the button with the text color, so it contrasts with every network color.
+ */
+.juiz_sps_links .juiz_sps_item .juiz_sps_button:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -4px;
+}

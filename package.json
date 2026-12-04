@@ -1,7 +1,7 @@
 {
   "name": "juiz-social-post-sharer",
   "description": "A Social Sharing Buttons plugin for WordPress.",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "homepage": "https://github.com/geoffreycrofte/juiz-social-post-sharer/",
   "author": "Geoffrey Crofte",
   "bugs": {
@@ -25,7 +25,7 @@
     "url": "git+https://github.com/geoffreycrofte/juiz-social-post-sharer.git"
   },
   "scripts": {
-    "doc": "del '../nobs-share-buttons-doc/**' '!../nobs-share-buttons-doc/.git' -f && jsdoc inc -c hookdoc.json",
+    "doc": "del-cli \"../nobs-share-buttons-doc/**\" \"!../nobs-share-buttons-doc/.git\" -f && jsdoc inc -c hookdoc.json",
     "start": "wp-scripts start",
     "build": "wp-scripts build"
   },

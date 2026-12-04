@@ -126,6 +126,38 @@ function jsps_register_core_networks( $core_networks ) {
 			'color'   => '#007EAB',
 			'hcolor'  => '#00678C',
 		),
+		'messenger' => array(
+			'name'    => _x( 'Messenger', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			// Since 2.6.0: SVG icon (Simple Icons, CC0) and accessible brand colors (4.5:1 on white).
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/messenger.svg',
+			'color'   => '#007BB0',
+			'hcolor'  => '#006590',
+		),
+		'line'      => array(
+			'name'    => _x( 'LINE', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			// Since 2.6.0: SVG icon (Simple Icons, CC0) and accessible brand colors (4.5:1 on white).
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/line.svg',
+			'color'   => '#008800',
+			'hcolor'  => '#007000',
+		),
+		'teams'     => array(
+			'name'    => _x( 'Microsoft Teams', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			// Since 2.6.0: generic Nobs icon (no Microsoft logo) and accessible brand colors (4.5:1 on white).
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/teams.svg',
+			'color'   => '#5059C9',
+			'hcolor'  => '#4249A5',
+		),
+		'xing'      => array(
+			'name'    => _x( 'XING', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			// Since 2.6.0: SVG icon (Simple Icons, CC0) and brand colors (4.5:1 on white).
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/xing.svg',
+			'color'   => '#006567',
+			'hcolor'  => '#005354',
+		),
 
 		// Some utilities
 		'shareapi'    => array(
