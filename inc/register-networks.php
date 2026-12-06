@@ -18,10 +18,6 @@ function jsps_register_core_networks( $core_networks ) {
 			'name'    => _x( 'Diigo', 'Button Name', 'juiz-social-post-sharer' ),
 			'visible' => 0,
 		),
-		'evernote'    => array(
-			'name'    => _x( 'Evernote', 'Button Name', 'juiz-social-post-sharer' ),
-			'visible' => 0,
-		),
 		'facebook'    => array(
 			'name'    => _x( 'Facebook', 'Button Name', 'juiz-social-post-sharer' ),
 			'visible' => 1,
@@ -38,10 +34,6 @@ function jsps_register_core_networks( $core_networks ) {
 			'name'    => _x( 'Pinterest', 'Button Name', 'juiz-social-post-sharer' ),
 			'visible' => 0,
 		),
-		/*'pocket'   => array(
-			'name'    => _x( 'Pocket', 'Button Name', 'juiz-social-post-sharer' ),
-			'visible' => 0,
-		),*/
 		'reddit'      => array(
 			'name'    => _x( 'Reddit', 'Button Name', 'juiz-social-post-sharer' ),
 			'visible' => 0,
@@ -52,10 +44,6 @@ function jsps_register_core_networks( $core_networks ) {
 		),
 		'tumblr'      => array(
 			'name'    => _x( 'Tumblr', 'Button Name', 'juiz-social-post-sharer' ),
-			'visible' => 0,
-		),
-		'viadeo'      => array(
-			'name'    => _x( 'Viadeo', 'Button Name', 'juiz-social-post-sharer' ),
 			'visible' => 0,
 		),
 		'vk'          => array(
@@ -159,6 +147,146 @@ function jsps_register_core_networks( $core_networks ) {
 			'hcolor'  => '#005354',
 		),
 
+		// Since 3.0.0: share URL in `api_url` (no JavaScript, no tracker), SVG icon (Simple Icons, CC0) and accessible brand colors (4.5:1 on white).
+		'hackernews' => array(
+			'name'    => _x( 'Hacker News', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://news.ycombinator.com/submitlink?u=%%url%%&t=%%title%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/hackernews.svg',
+			'color'   => '#C45125',
+			'hcolor'  => '#A1421E',
+		),
+		'buffer' => array(
+			'name'    => _x( 'Buffer', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://buffer.com/add?url=%%url%%&text=%%title%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/buffer.svg',
+			'color'   => '#231F20',
+			'hcolor'  => '#4A4546',
+		),
+		'blogger' => array(
+			'name'    => _x( 'Blogger', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://www.blogger.com/blog_this.pyra?t&u=%%url%%&n=%%title%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/blogger.svg',
+			'color'   => '#CC4618',
+			'hcolor'  => '#A73914',
+		),
+		'instapaper' => array(
+			'name'    => _x( 'Instapaper', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://www.instapaper.com/hello2?url=%%url%%&title=%%title%%&description=%%excerpt%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/instapaper.svg',
+			'color'   => '#1F1F1F',
+			'hcolor'  => '#474747',
+		),
+		'threads' => array(
+			'name'    => _x( 'Threads', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://www.threads.com/intent/post?text=%%title%%%20%%url%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/threads.svg',
+			'color'   => '#000000',
+			'hcolor'  => '#3A3A3A',
+		),
+		'snapchat' => array(
+			'name'    => _x( 'Snapchat', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://www.snapchat.com/share?link=%%url%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/snapchat.svg',
+			'color'   => '#000000',
+			'hcolor'  => '#3A3A3A',
+		),
+		'livejournal' => array(
+			'name'    => _x( 'LiveJournal', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://www.livejournal.com/update.bml?subject=%%title%%&event=%%url%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/livejournal.svg',
+			'color'   => '#007CA6',
+			'hcolor'  => '#006688',
+		),
+		'plurk' => array(
+			'name'    => _x( 'Plurk', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://www.plurk.com/?qualifier=shares&status=%%title%%%20%%url%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/plurk.svg',
+			'color'   => '#CC4641',
+			'hcolor'  => '#A73935',
+		),
+		'meneame' => array(
+			'name'    => _x( 'Menéame', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://www.meneame.net/submit?url=%%url%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/meneame.svg',
+			'color'   => '#CA4A14',
+			'hcolor'  => '#A63D10',
+		),
+		'odnoklassniki' => array(
+			'name'    => _x( 'Odnoklassniki', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://connect.ok.ru/offer?url=%%url%%&title=%%title%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/odnoklassniki.svg',
+			'color'   => '#AC6008',
+			'hcolor'  => '#8D4F07',
+		),
+		'mailru' => array(
+			'name'    => _x( 'Mail.ru', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://connect.mail.ru/share?url=%%url%%&title=%%title%%&description=%%excerpt%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/mailru.svg',
+			'color'   => '#005FF9',
+			'hcolor'  => '#004ECC',
+		),
+		'naver' => array(
+			'name'    => _x( 'Naver', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://share.naver.com/web/shareView?url=%%url%%&title=%%title%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/naver.svg',
+			'color'   => '#03853E',
+			'hcolor'  => '#026D33',
+		),
+		'kakao' => array(
+			'name'    => _x( 'Kakao Story', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://story.kakao.com/share?url=%%url%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/kakao.svg',
+			'color'   => '#3C1E1E',
+			'hcolor'  => '#5E3A3A',
+		),
+		'qzone' => array(
+			'name'    => _x( 'Qzone', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://sns.qzone.qq.com/cgi-bin/qzshare/cgi_qzshare_onekey?url=%%url%%&title=%%title%%&summary=%%excerpt%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/qzone.svg',
+			'color'   => '#187BA8',
+			'hcolor'  => '#14658A',
+		),
+		'douban' => array(
+			'name'    => _x( 'Douban', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'https://www.douban.com/share/service?href=%%url%%&name=%%title%%',
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/douban.svg',
+			'color'   => '#278437',
+			'hcolor'  => '#206C2D',
+		),
+		'viber' => array(
+			'name'    => _x( 'Viber', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'viber://forward?text=%%title%%%20%%url%%',
+			'protocols' => array( 'viber' ), // Mobile app link.
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/viber.svg',
+			'color'   => '#715EED',
+			'hcolor'  => '#5D4DC2',
+		),
+		'sms' => array(
+			'name'    => _x( 'SMS', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'api_url' => 'sms:?&body=%%title%%%20%%url%%',
+			'title'   => __( 'Share this article by text message', 'juiz-social-post-sharer' ),
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/sms.svg',
+			'color'   => '#2E7D32',
+			'hcolor'  => '#266629',
+		),
+
 		// Some utilities
 		'shareapi'    => array(
 			'name'    => _x( 'Share…', 'Button Name', 'juiz-social-post-sharer' ),
@@ -175,6 +303,12 @@ function jsps_register_core_networks( $core_networks ) {
 		'print'       => array(
 			'name'    => _x( 'Print', 'Button Name', 'juiz-social-post-sharer' ),
 			'visible' => 0,
+		),
+		// Since 3.0.0: copies the shared URL to the clipboard, no third party.
+		'copylink'    => array(
+			'name'    => _x( 'Copy link', 'Button Name', 'juiz-social-post-sharer' ),
+			'visible' => 0,
+			'icon'    => JUIZ_SPS_PLUGIN_URL . 'skins/common/icons/copylink.svg', // No icon font glyph.
 		),
 	);
 

@@ -545,3 +545,8 @@ Version: Styles v5 (Design and CSS by Tony Trancard - tonytrancard.fr)
 	outline: 2px solid currentColor;
 	outline-offset: -4px;
 }
+
+/* Since 3.0.0: the same total count size on every skin. */
+.juiz_sps_links .juiz_sps_totalcount_item {
+	font-size: 1rem;
+}

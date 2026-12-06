@@ -347,6 +347,15 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 		// Base URL, so a per-network filter below doesn't leak into the next networks.
 		$base_url = $url;
 
+		// Since 3.0.0: where these buttons are, for the jsps_shared_url filter.
+		$placement     = jsps_render_placement();
+		$share_context = array(
+			'post_id'      => $post_id,
+			'placement'    => '' !== $placement ? $placement : ( $is_shortcode ? 'shortcode' : 'template' ),
+			'is_shortcode' => (bool) $is_shortcode,
+			'url_to_share' => is_string( $url_to_share ) ? $url_to_share : '',
+		);
+
 		// Each links (come from options or manual array)
 		foreach( $sorted_networks as $k => $v ) {
 			
@@ -375,6 +384,7 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 		 	 *
 			 */
 			$url = apply_filters( 'juiz_sps_the_shared_permalink_for_' . $k, $base_url, $is_current_page_url, $url_to_share );
+			$url = jsps_filter_shared_url( $url, $k, $share_context );
 
 			$nw_name  = isset( $v['name'] ) ? $v['name'] : $k;
 
@@ -415,7 +425,7 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 
 			// Some conditional used variable for content adjustment.
 			// Most of them are empty and tweakable with filters later.
-			$more_link_attr = $more_item_attr = $code_before_end_li = $code_before_end_button = $code_between_icon_text = $code_before_icon = '';
+			$more_link_attr = $more_item_attr = $code_before_end_li = $code_before_end_button = $code_between_icon_text = $code_before_icon = $item_hidden_style = '';
 
 			switch ( $k ) {
 				case 'twitter' :
@@ -501,10 +511,6 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 					$api_text = apply_filters( 'juiz_sps_share_text_for_' . $k, __( 'Share an image of this article on Pinterest', 'juiz-social-post-sharer' ) );
 					break;
 
-				case 'viadeo' :
-					$api_link = 'https://www.viadeo.com/en/widgets/share/preview?url=' . urlencode( $url ) . '&amp;comment=' . $text;
-					break;
-
 				case 'linkedin':
 					$api_link = 'https://www.linkedin.com/sharing/share-offsite/?url=' . urlencode( $url );
 					break;
@@ -527,14 +533,6 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 
 				case 'telegram':
 					$api_link = 'https://telegram.me/share/url?url=' . urlencode( $url ) . '&text=' . $text;
-					break;
-
-				/*case 'pocket':
-					$api_link = 'https://getpocket.com/edit?url=' . urlencode( $url );
-					break;*/
-
-				case 'evernote':
-					$api_link = 'https://www.addtoany.com/add_to/evernote?linkurl=' . urlencode( $url ) . '&amp;linkname=' . $text . '&amp;linknote=' . $excerpt;
 					break;
 
 				case 'diigo':
@@ -580,10 +578,18 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 					$api_text = apply_filters( 'juiz_sps_share_text_for_' . $k, __( 'Print this page', 'juiz-social-post-sharer') );
 					break;
 
+				case 'copylink' :
+					// Since 3.0.0: handled by the main JS (clipboard), the result is announced in a live region.
+					$button   = 'button';
+					$api_link = $url;
+					$api_text = apply_filters( 'juiz_sps_share_text_for_' . $k, __( 'Copy the link of this article', 'juiz-social-post-sharer' ) );
+					$more_link_attr = 'data-copy-url="' . esc_url( $url ) . '" data-copied="' . esc_attr__( 'Link copied', 'juiz-social-post-sharer' ) . '" data-copy-failed="' . esc_attr__( 'The link could not be copied', 'juiz-social-post-sharer' ) . '"';
+					break;
+
 				case 'shareapi' :
 					$button = 'button';
 					$api_text = apply_filters( 'juiz_sps_share_text_for_' . $k, __( 'Share on your favorite apps', 'juiz-social-post-sharer') );
-					$more_item_attr = 'style="display:none;"';
+					$item_hidden_style = 'display:none;'; // Shown by the JS when navigator.share exists (since 3.0.0: in the item style).
 
 					$share_api_plain = html_entity_decode( wp_strip_all_tags( $post_title ), ENT_QUOTES, get_bloginfo( 'charset' ) );
 					$share_api_desc  = html_entity_decode( $plain_excerpt, ENT_QUOTES, get_bloginfo( 'charset' ) );
@@ -616,7 +622,7 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 					window.addEventListener("DOMContentLoaded", function(){
 						if ( navigator.share ) {
 							document.querySelectorAll(".juiz_sps_link_shareapi button[data-share-url]:not([data-bound])").forEach(function(el) {
-								el.closest(".juiz_sps_link_shareapi").removeAttribute( "style" );
+								el.closest(".juiz_sps_link_shareapi").style.removeProperty( "display" );
 								el.setAttribute( "data-bound", "true" );
 								el.addEventListener("click", function() {
 									navigator.share({
@@ -643,7 +649,10 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 						'url'   => urlencode( $url )
 					) );
 
-					$api_text = isset( $v['title'] ) ? $v['title'] : '';
+					// Since 3.0.0: keeps the default tooltip when the network gives none.
+					if ( isset( $v['title'] ) ) {
+						$api_text = $v['title'];
+					}
 			}
 
 			/**
@@ -709,12 +718,17 @@ if ( ! function_exists( 'get_juiz_sps' ) ) {
 			 */
 			$more_link_attr = apply_filters( 'juiz_sps_' . $k . '_link_attr', apply_filters( 'juiz_sps_links_attr', $more_link_attr ) );
 
-			$item_content = '<' . $li . '' . ( isset( $more_item_attr ) && ! empty( $more_item_attr ) ? ' ' . $more_item_attr : '' ) . ' class="juiz_sps_item juiz_sps_link_' . esc_attr( $k ) . '"' . ( isset( $v['color'] ) ? ' style="--jsps-custom-color:' . esc_attr( $v['color'] ) . ';' . ( isset( $v['hcolor'] ) ? '--jsps-custom-hover-color:' . esc_attr( $v['hcolor'] ) . ';' : '' ) . '"' : '' ) . '>';
+			// Brand colors for every network (since 3.0.0), the custom ones only for networks giving theirs.
+			$brand        = jsps_get_network_brand_colors( $k, $v );
+			$item_style   = ( isset( $v['color'] ) ? '--jsps-custom-color:' . $v['color'] . ';' . ( isset( $v['hcolor'] ) ? '--jsps-custom-hover-color:' . $v['hcolor'] . ';' : '' ) : '' )
+				. '--jsps-brand-color:' . $brand[0] . ';--jsps-brand-hover-color:' . $brand[1] . ';' . $item_hidden_style;
+			$item_content = '<' . $li . '' . ( isset( $more_item_attr ) && ! empty( $more_item_attr ) ? ' ' . $more_item_attr : '' ) . ' class="juiz_sps_item juiz_sps_link_' . esc_attr( $k ) . '" style="' . esc_attr( $item_style ) . '">';
 
 			$btn_el = '';
 			if ( $button === 'a' ) {
-				// The Messenger app link (since 2.6.0) uses its own protocol, allowed for this link only.
-				$protocols = 'messenger' === $k ? array_merge( wp_allowed_protocols(), array( 'fb-messenger' ) ) : null;
+				// App links use their own protocol, allowed for this link only (Messenger since 2.6.0, `protocols` key since 3.0.0).
+				$app_protocols = 'messenger' === $k ? array( 'fb-messenger' ) : ( isset( $v['protocols'] ) ? array_diff( array_map( 'strtolower', (array) $v['protocols'] ), array( 'javascript', 'data', 'vbscript' ) ) : array() );
+				$protocols     = ! empty( $app_protocols ) ? array_merge( wp_allowed_protocols(), $app_protocols ) : null;
 				$btn_el    = 'a href="' . esc_url( $api_link, $protocols ) . '" ' . $rel_nofollow . ' ' . $juiz_sps_target_link;
 			} elseif ( $button === 'button' ) {
 				$btn_el = 'button type="button" data-api-link="' . esc_url( $api_link ) . '"';
@@ -936,9 +950,22 @@ if ( ! function_exists( 'juiz_sps_print_links' ) ) {
 
 				$need_counters = $juiz_sps_options['juiz_sps_counter'] ? 1 : 0;
 
-				$jsps_links = get_juiz_sps( array(), $need_counters );
-
 				$juiz_sps_display_where = isset( $juiz_sps_options['juiz_sps_display_where'] ) ? $juiz_sps_options['juiz_sps_display_where'] : '';
+
+				// Since 3.0.0: the placement is known by the jsps_shared_url filter. Both places get their own
+				// links only when a module uses it (one rendering otherwise, as before).
+				$split_both = 'both' === $juiz_sps_display_where && has_filter( 'jsps_shared_url' );
+
+				jsps_render_placement( $split_both ? 'top' : $juiz_sps_display_where );
+				$jsps_links = get_juiz_sps( array(), $need_counters );
+				$jsps_links_bottom = $jsps_links;
+
+				if ( $split_both ) {
+					jsps_render_placement( 'bottom' );
+					$jsps_links_bottom = get_juiz_sps( array(), $need_counters );
+				}
+
+				jsps_render_placement( '' );
 
 				/**
 				 * Allows you to do something before the concatenation with the post content. 
@@ -957,7 +984,7 @@ if ( ! function_exists( 'juiz_sps_print_links' ) ) {
 					$content = $jsps_links . $content;
 				}
 				if ( 'bottom' == $juiz_sps_display_where || 'both' == $juiz_sps_display_where ) {
-					$content = $content . $jsps_links;
+					$content = $content . $jsps_links_bottom;
 				}
 
 				return $content;

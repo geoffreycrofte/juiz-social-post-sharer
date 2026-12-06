@@ -55,6 +55,7 @@ if ( ! function_exists( 'jsps_load_custom_wp_admin_assets' ) ) {
 			'networkOrderAction' => $network_order_action_name, 
 			'skinLoadingNonce'   => $skinLoadingNonce,
 			'skinLoadingAction'  => $skin_loading_action_name,
+			'skinLoadingError'   => __( 'The shop could not be loaded. It’s temporary, please come back later.', 'juiz-social-post-sharer' ),
 			/* translators: %s: name of a social network. */
 			'orderBackward'      => __( 'Move %s backward', 'juiz-social-post-sharer' ),
 			/* translators: %s: name of a social network. */
@@ -63,6 +64,17 @@ if ( ! function_exists( 'jsps_load_custom_wp_admin_assets' ) ) {
 			'orderPosition'      => __( '%1$s: position %2$d of %3$d', 'juiz-social-post-sharer' ),
 			'orderError'         => __( 'Sorry, can’t save the order. Use the Save Changes button.', 'juiz-social-post-sharer' ),
 			'groupSelection'     => __( 'Group the selection', 'juiz-social-post-sharer' ),
+			/* translators: %s: name of a social network. */
+			'networkAdd'         => __( 'Add %s', 'juiz-social-post-sharer' ),
+			/* translators: %s: name of a social network. */
+			'networkAdded'       => __( '%s added at the end of your buttons.', 'juiz-social-post-sharer' ),
+			/* translators: %s: name of a social network. */
+			'networkRemoved'     => __( '%s removed.', 'juiz-social-post-sharer' ),
+			/* translators: %d: number of networks. */
+			'pickerCount'        => __( '%d networks selected', 'juiz-social-post-sharer' ),
+			/* translators: %d: number of networks. */
+			'pickerDone'         => __( 'Your buttons are updated: %d networks.', 'juiz-social-post-sharer' ),
+			'copied'             => __( 'Copied', 'juiz-social-post-sharer' ),
 			'modalShareAPITitle' => __( 'Share API - Important Info', 'juiz-social-post-sharer' ),
 			'modalShareAPIIcon'  => jsps_get_network_html_icon( 'shareapi', array() ),
 			'modalShareAPIContent' => sprintf( __( '%1$sNote that in some cases you won’t see this button yourself:%2$s %3$s %5$sIf your website isn’t in HTTPS %7$sbecause this new piece of technology needs secure website%8$s%6$s %5$sIf you watch it on a desktop browser %7$sthis API isn’t supported by most of them yet%8$s%6$s %5$sIf your mobile device if too old %7$sthis API wouldn’t be supported neither%8$s%6$s %4$s %1$sBut no worries, your visitors will be able to see it if website is in HTTPS.%2$s', 'juiz-social-post-sharer'), '<p>', '</p>', '<ul>', '</ul>', '<li>', '</li>', '<span class="small">', '</span>' ),

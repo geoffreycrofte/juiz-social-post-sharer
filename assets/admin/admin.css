@@ -199,9 +199,9 @@
 	padding-bottom: 32px;
 }
 
-[id^="mc-embedded-subscribe-form_"],
-#mc-embedded-subscribe-form {
-	padding-bottom: 0;
+/* Since 3.0.0: hidden forms (used by controls through their form attribute) stay hidden. */
+.jsps-main-body form[hidden] {
+	display: none;
 }
 
 [id="jsps-all-tabs"],
@@ -325,6 +325,142 @@
 	box-shadow: none;
 }
 
+/* Since 3.0.0: the focus stays visible on the tabs. */
+.jsps-tabs li a:focus-visible {
+	outline: 2px solid #FFF;
+	outline-offset: -4px;
+}
+
+/*
+ * Since 3.0.0: tabs and badge of the Extras (premium modules). Dark blue on gold, 11:1.
+ * A module gets them with a section title like: UTM <span class="jsps-extra-badge">Extra</span>
+ */
+.jsps-extra-badge {
+	display: inline-block;
+	margin-left: 10px;
+	padding: 2px 10px;
+	font-size: 12px;
+	font-weight: 700;
+	line-height: 1.6;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	vertical-align: middle;
+	color: var(--jsps-brand-dark);
+	background: #F4C542;
+	border-radius: 999px;
+}
+
+.jsps-tabs li.jsps-tab-extra a {
+	color: var(--jsps-brand-dark);
+	background: #F4C542;
+}
+
+.jsps-tabs li.jsps-tab-extra a::before {
+	background: var(--jsps-brand-dark);
+}
+
+.jsps-tabs li.jsps-tab-extra a[aria-selected="true"],
+.jsps-tabs li.jsps-tab-extra a:hover,
+.jsps-tabs li.jsps-tab-extra a:focus {
+	color: var(--jsps-brand-dark);
+	background: #FFD966;
+}
+
+.jsps-tabs li.jsps-tab-extra a:focus-visible {
+	outline-color: var(--jsps-brand-dark);
+}
+
+@media (forced-colors: active) {
+	.jsps-extra-badge {
+		border: 1px solid CanvasText;
+	}
+}
+
+/* Since 3.0.0: a row title for screen readers only (the content has its own visible title). */
+.form-table .jsps-row-hidden-title > th {
+	padding: 0;
+	border: 0;
+}
+
+/* Since 3.0.0: terms of sale of the Extras, a "ghost" button opening them. */
+.jsps-sale-terms {
+	margin: 0 0 24px;
+}
+
+.jsps-sale-terms summary {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 16px;
+	cursor: pointer;
+	font-weight: 700;
+	line-height: 1.5;
+	color: #00566E;
+	border-radius: 6px;
+	list-style: none;
+	transition: background-color .2s;
+}
+
+.jsps-sale-terms summary::-webkit-details-marker {
+	display: none;
+}
+
+.jsps-sale-terms summary::before {
+	content: "";
+	width: 6px;
+	height: 6px;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: rotate(-45deg);
+	transition: transform .2s;
+}
+
+.jsps-sale-terms[open] summary::before {
+	transform: rotate(45deg);
+}
+
+.jsps-sale-terms summary:hover,
+.jsps-sale-terms summary:focus-visible {
+	background: #E3F4F9;
+}
+
+.jsps-sale-terms summary:focus-visible {
+	outline: 2px solid #00799A;
+	outline-offset: 2px;
+}
+
+.jsps-sale-terms dl {
+	max-width: 760px;
+	margin: 8px 0 0;
+	padding: 16px 20px;
+	background: #F6F7F7;
+	border-radius: 8px;
+}
+
+.jsps-sale-terms dt {
+	font-weight: 700;
+}
+
+.jsps-sale-terms dd {
+	margin: 2px 0 12px;
+	line-height: 1.6;
+}
+
+.jsps-sale-terms dd:last-child {
+	margin-bottom: 0;
+}
+
+.jsps-sale-terms .jsps-sale-terms-full {
+	margin: 8px 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.jsps-sale-terms summary,
+	.jsps-sale-terms summary::before {
+		transition: none;
+	}
+}
+
 [id="jsps-all-tabs"] {
 	padding-left: 32px;
 }
@@ -373,29 +509,40 @@
 	height: auto;
 	border: 0;
 	font-size: 1em;
-	padding: 12px 24px;
+	padding: 8px 16px; /* Since 3.0.0 (was 12px 24px). */
+	min-height: 0; /* Since 3.0.0: the padding sets the size, not the WordPress 40px minimum. */
+	line-height: 1.5;
 	border-radius: 6px;
 	font-weight: bold;
-	color: var(--jsps-brand-color);
-	background: #FFF;
+	color: #00566E; /* Since 3.0.0: light blue secondary buttons, text at 7:1. */
+	background: #E3F4F9;
 	box-shadow: 0 0 1px 1px rgba(0, 0, 0, .025), 0 8px 8px -8px rgba(0, 0, 0, .2);
 	transition: all .275s;
 }
 
 [id="juiz-sps"] .button.button:hover,
 [id="juiz-sps"] .button.button:focus {
+	color: #004A5F;
+	background: #C8EAF3;
 	box-shadow: 0 0 1px 1px rgba(0, 0, 0, .05), 0 16px 16px -16px rgba(0, 0, 0, .3);
 }
 
+[id="juiz-sps"] .button.button:focus-visible {
+	outline: 2px solid #00799A;
+	outline-offset: 2px;
+}
+
+/* Since 3.0.0: darker cyan, white text at 5:1 (the former #00B1D6 was at 2.5:1). */
 [id="juiz-sps"] .button-primary.button-primary {
 	color: #FFF;
-	background: #00B1D6;
-	text-shadow: 0 -1px 1px #0494B2, 1px 0 1px #0494B2, 0 1px 1px #0494B2, -1px 0 1px #0494B2;
+	background: #00799A;
+	text-shadow: none;
 }
 
 [id="juiz-sps"] .button-primary.button-primary:hover,
 [id="juiz-sps"] .button-primary.button-primary:focus {
-	background: #0494B2;
+	color: #FFF; /* Else the dark blue of the secondary buttons, on blue. */
+	background: #00627D;
 }
 
 /**
@@ -663,85 +810,326 @@ td .jsps-shop-promotion:first-child {
 	background: linear-gradient(to bottom, #F2F7F9 75%, rgba(242, 247, 249, 0));
 }
 
-.jsps-skin-list {
-	display: grid;
-	padding-top: 32px;
-	grid-template-columns: 1fr 1fr;
-	gap: 32px;
+/* Extras shop (since 3.0.0) */
+.jsps-skins-list .jsps-h3-like {
+	margin: 40px 0 0;
 }
 
-@media (min-width: 1740px) {
-	.jsps-skin-list {
-		grid-template-columns: 1fr 1fr 1fr;
+.jsps-extras-how {
+	margin: 16px 0 0 1.5em;
+	font-size: 14px;
+}
+
+.jsps-extras-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 24px;
+	margin: 16px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.jsps-extras-list .jsps-extra {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	overflow: hidden;
+	background: #FFF;
+	border: 1px solid var(--jsps-light-gray);
+	border-radius: 12px;
+}
+
+.jsps-extra-zoom {
+	position: relative;
+	display: block;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+	cursor: zoom-in;
+	background: #F2F7F9;
+	border: 0;
+	border-bottom: 1px solid var(--jsps-light-gray);
+}
+
+.jsps-extra-zoom:focus-visible {
+	outline: 2px solid #7E2FD0;
+	outline-offset: -2px;
+}
+
+.jsps-extra-banner {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 772 / 250;
+	object-fit: cover;
+}
+
+.jsps-extra-zoom-icon.dashicons {
+	position: absolute;
+	right: 8px;
+	bottom: 8px;
+	width: 28px;
+	height: 28px;
+	font-size: 18px;
+	line-height: 28px;
+	color: #1D2327;
+	background: rgba(255, 255, 255, .9);
+	border-radius: 50%;
+	opacity: .8;
+	transition: opacity .2s;
+}
+
+.jsps-extra-zoom:hover .jsps-extra-zoom-icon,
+.jsps-extra-zoom:focus-visible .jsps-extra-zoom-icon {
+	opacity: 1;
+}
+
+.jsps-extra-content {
+	flex-grow: 1;
+	padding: 12px 16px 0;
+	line-height: 1.5;
+}
+
+.jsps-extras-vat {
+	margin: 0 0 12px;
+	font-size: 13px;
+	color: #50575E;
+}
+
+.jsps-extra-head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.jsps-extra-content .jsps-extra-name {
+	margin: 0;
+	font-size: 17px;
+	font-weight: 700;
+	line-height: 1.35;
+	color: var(--jsps-brand-dark);
+}
+
+/* Price badge: gold like the Extra badge, dark blue text at 9:1. */
+.jsps-extra-content .jsps-extra-price {
+	flex: none;
+	margin: 0;
+	padding: 2px 10px;
+	font-size: 15px;
+	font-weight: 700;
+	line-height: 1.5;
+	color: var(--jsps-brand-dark);
+	background: #F4C542;
+	border-radius: 999px;
+}
+
+.jsps-extra-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+	margin: 6px 0 0;
+	font-size: 12px;
+	color: #50575E;
+}
+
+.jsps-extra-type {
+	padding: 1px 8px;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	color: #00566E;
+	background: #E3F4F9;
+	border-radius: 4px;
+}
+
+@media (forced-colors: active) {
+	.jsps-extra-content .jsps-extra-price,
+	.jsps-extra-type {
+		border: 1px solid CanvasText;
 	}
 }
 
-.jsps-skin-list li {
-	padding: 0 0 16px 0;
-	background: white;
-	border-radius: 16px;
-	overflow: hidden;
-	box-shadow: 0px 24px 49px rgba(16, 55, 68, 0.035),
-		0px 7.2353px 14.7721px rgba(16, 55, 68, 0.0225),
-		0px 3.00517px 6.13556px rgba(16, 55, 68, 0.0175),
-		0px 1.08691px 2.21911px rgba(16, 55, 68, 0.0122);
-}
-
-.jsps-skin-item-banner {
-	position: relative;
-	padding-bottom: 32.46%;
-	/* 111/342 */
-	height: 0;
-	background: white var(--bg) no-repeat center center;
-	background-size: cover;
-}
-
-.jsps-skin-list-item-banner img,
-.jsps-skin-list-item-banner video {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-}
-
-.jsps-skin-item-content {
-	padding: 13px 16px 0 16px;
-	line-height: 1.55;
-}
-
-.jsps-skin-item-content .jsps-skin-item-name {
-	font-size: 16px;
-	font-weight: bold;
-	color: var(--jsps-brand-darklight);
-}
-
-.jsps-skin-item-content .jsps-skin-item-excerpt {
-	margin: 8px 0 0 0;
+.jsps-extra-excerpt {
+	margin: 8px 0 0;
 	font-size: 13px;
-	color: var(--jsps-gray);
+	color: #3C434A;
 }
 
-.jsps-hidden {
-	display: none;
-	visibility: hidden;
+.jsps-extra-content p:last-child {
+	margin-bottom: 0;
 }
 
-.jsps-skin-item-actions {
-	padding: 12px 16px 4px 16px;
+.jsps-extra-actions {
+	padding: 12px 16px 16px;
 }
 
-.jsps-skin-item-actions .button.button.button {
-	color: var(--jsps-gray) !important;
-	cursor: not-allowed !important;
-	background: var(--jsps-light-gray) !important;
-	box-shadow: none !important;
+.jsps-extra-owned,
+.jsps-extra-soon {
+	margin: 0;
+	font-weight: 600;
+	color: #00703C;
 }
 
-.jsps-more-to-come.jsps-more-to-come.jsps-more-to-come {
-	font-size: 2em;
-	text-align: center;
-	margin: 1em auto;
+.jsps-extra-soon {
+	color: #50575E;
+}
+
+/* Since 3.0.0: "One-time purchase · updates for life", under the buy button. */
+.jsps-extra-actions .jsps-extra-terms {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	margin: 8px 0 0;
+	font-size: 12px;
+	font-weight: 600;
+	color: #00566E;
+}
+
+.jsps-extra-terms .dashicons {
+	width: 16px;
+	height: 16px;
+	font-size: 16px;
+}
+
+/*
+ * Since 3.0.0: modules take the full width, with a gold frame.
+ * Stacked like the skins in a narrow list, a row (banner | text | buy) in a wide one.
+ */
+.jsps-extras-list {
+	container: jsps-extras / inline-size;
+}
+
+.jsps-extras-list .jsps-extra.is-module {
+	grid-column: 1 / -1;
+	border: 2px solid #F4C542;
+}
+
+.jsps-extra.is-module .jsps-extra-content .jsps-extra-name {
+	font-size: 20px;
+}
+
+.jsps-extra.is-module .jsps-extra-type {
+	color: var(--jsps-brand-dark);
+	background: #FBE7A6;
+}
+
+@container jsps-extras (min-width: 760px) {
+	.jsps-extras-list .jsps-extra.is-module {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+		align-items: center;
+	}
+
+	.jsps-extra.is-module .jsps-extra-zoom {
+		align-self: stretch;
+		height: 100%;
+		border-right: 1px solid var(--jsps-light-gray);
+		border-bottom: 0;
+	}
+
+	.jsps-extra.is-module .jsps-extra-content {
+		padding: 16px 20px;
+	}
+
+	.jsps-extra.is-module .jsps-extra-actions {
+		max-width: 180px;
+		padding: 16px 24px 16px 8px;
+		text-align: center;
+	}
+
+	.jsps-extra.is-module .jsps-extra-actions .jsps-extra-terms {
+		display: block;
+		line-height: 1.6;
+		text-wrap: balance;
+	}
+}
+
+.jsps-extra-owned .dashicons {
+	vertical-align: text-bottom;
+}
+
+/* Lightbox (native dialog). */
+.jsps-lightbox {
+	max-width: min(1100px, 92vw);
+	padding: 0;
+	border: 0;
+	border-radius: 12px;
+	box-shadow: 0 24px 64px rgba(0, 0, 0, .3);
+}
+
+.jsps-lightbox::backdrop {
+	background: rgba(16, 24, 32, .75);
+}
+
+.jsps-lightbox-inner {
+	padding: 16px;
+}
+
+.jsps-lightbox-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 12px;
+}
+
+.jsps-lightbox-title {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+}
+
+.jsps-lightbox-image {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: 8px;
+}
+
+/* Since 3.0.0: reminder before a new purchase. */
+.jsps-buy-reminder {
+	max-width: min(480px, 92vw);
+}
+
+.jsps-buy-reminder .jsps-lightbox-inner {
+	padding: 24px;
+}
+
+.jsps-buy-reminder .jsps-lightbox-title {
+	font-size: 18px;
+	font-weight: 700;
+	line-height: 1.4;
+	color: var(--jsps-brand-dark);
+}
+
+.jsps-buy-reminder p {
+	margin: 12px 0 0;
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+.jsps-buy-reminder-email {
+	word-break: break-all;
+}
+
+.jsps-buy-reminder .jsps-buy-reminder-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 20px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.jsps-lightbox[open] {
+		animation: jsps-lightbox-in .2s ease-out;
+	}
+	@keyframes jsps-lightbox-in {
+		from { opacity: 0; transform: scale(.97); }
+		to { opacity: 1; transform: none; }
+	}
 }
 
 /* Squared draggable options */
@@ -1115,6 +1503,42 @@ input[type="checkbox"]:checked+label em {
 	margin-right: 20px;
 }
 
+/*
+ * Since 3.0.0: radio buttons and checkboxes centered on their text, one option per line.
+ * Settings printing bare input + label pairs become a two-column grid.
+ */
+[id="juiz-sps"] .form-table fieldset:has(> input[type="radio"], > input[type="checkbox"]) {
+	display: grid;
+	grid-template-columns: max-content 1fr;
+	align-items: center;
+	gap: 10px 8px;
+}
+
+[id="juiz-sps"] .form-table fieldset:has(> input[type="radio"], > input[type="checkbox"]) > :not(input):not(label) {
+	grid-column: 1 / -1;
+}
+
+[id="juiz-sps"] .form-table fieldset > input[type="radio"],
+[id="juiz-sps"] .form-table fieldset > input[type="checkbox"],
+[id="juiz-sps"] .form-table fieldset > input + label {
+	margin: 0 !important; /* WordPress sets fieldset labels margins with !important. */
+}
+
+[id="juiz-sps"] .form-table .juiz_sps_options_p:not(.juiz-sps-squared-options .juiz_sps_options_p) {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+[id="juiz-sps"] .form-table .juiz_sps_options_p:not(.juiz-sps-squared-options .juiz_sps_options_p) > input {
+	flex: none;
+	margin: 0;
+}
+
+[id="juiz-sps"] .form-table .juiz_sps_options_p:not(.juiz-sps-squared-options .juiz_sps_options_p) > label {
+	margin: 0 !important; /* WordPress sets fieldset labels margins with !important. */
+}
+
 .juiz_sps_options_p.juiz_sps_options_p {
 	margin: .5em 5% .5em 0;
 }
@@ -1163,7 +1587,7 @@ input[type="checkbox"]:checked+label em {
 
 .jsps-gif-demo {
 	display: block;
-	margin: -24px 0 16px -4px;
+	margin: 0 0 16px -4px; /* Since 3.0.0: no negative margin, it covered the help text. */
 }
 
 .jsps_no_icon,
@@ -1231,15 +1655,29 @@ input[type="checkbox"]:checked+label em {
 }
 
 .jsps-welcome-grid .juiz_btn_link.juiz_bmc {
-	background: #FF813F;
+	background: #B84A00;
 }
 
 .jsps-welcome-grid .juiz_btn_link.juiz_twitter-old {
 	background: #1DA1F2;
 }
 
-.jsps-welcome-grid .juiz_btn_link.juiz_twitter {
+.jsps-welcome-grid .juiz_btn_link.juiz_twitter,
+.jsps-welcome-grid .juiz_btn_link.juiz_share_plugin {
 	background: #000;
+}
+
+/* Since 3.0.0: the "Share" button is a button, styled like the links around it. */
+button.juiz_btn_link {
+	border: 0;
+	font: inherit;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+button.juiz_btn_link:focus-visible {
+	outline: 2px solid var(--jsps-brand-color-dark);
+	outline-offset: 2px;
 }
 
 .jsps-welcome-grid .juiz_btn_link.juiz_rate {
@@ -1548,6 +1986,114 @@ td>.juiz-sps-notif.is-inline:first-child {
 	color: var(--jsps-brand-grey-blue);
 }
 
+/* Extras showcase of the Welcome page (3.0.0). Text colors checked at 4.5:1 on the dark band. */
+.jsps-extras-promo {
+	display: grid;
+	grid-template-columns: minmax(260px, 1fr) 2fr;
+	gap: 32px 40px;
+	align-items: center;
+	margin: 48px -32px 56px;
+	padding: 40px 32px;
+	color: #E3E8ED;
+	background: var(--jsps-brand-dark);
+}
+
+.jsps-extras-promo-text > * {
+	margin: 0 0 12px;
+	font-size: 15px;
+	line-height: 1.6;
+}
+
+.jsps-extras-promo .jsps-extras-promo-kicker {
+	margin-bottom: 4px;
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: .12em;
+	text-transform: uppercase;
+	color: var(--jsps-brand-code-light);
+}
+
+.jsps-extras-promo p.jsps-h2 {
+	margin-bottom: 16px;
+	font-size: 28px;
+	line-height: 1.25;
+	color: #FFF;
+}
+
+.jsps-extras-promo .jsps-extras-promo-note {
+	font-size: 14px;
+	color: #A9C3CC;
+}
+
+[id="juiz-sps"] .jsps-extras-promo .button.button-primary {
+	margin-top: 8px;
+	padding: 4px 16px;
+	font-weight: 600;
+	color: var(--jsps-brand-dark);
+	background: #FFF;
+	border-color: #FFF;
+}
+
+[id="juiz-sps"] .jsps-extras-promo .button.button-primary:hover,
+[id="juiz-sps"] .jsps-extras-promo .button.button-primary:focus {
+	color: var(--jsps-brand-dark);
+	background: var(--jsps-brand-code-bg);
+}
+
+[id="juiz-sps"] .jsps-extras-promo .button.button-primary:focus-visible {
+	outline: 2px solid #FFF;
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+.jsps-extras-promo-list {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.jsps-extras-promo-list li {
+	margin: 0;
+}
+
+.jsps-extras-promo .jsps-extra-zoom {
+	overflow: hidden;
+	border: 0;
+	border-radius: 8px;
+}
+
+.jsps-extras-promo .jsps-extra-zoom:focus-visible {
+	outline: 3px solid #FFF;
+	outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+	.jsps-extras-promo {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 600px) {
+	.jsps-extras-promo {
+		margin-right: -16px;
+		margin-left: -16px;
+		padding: 32px 16px;
+	}
+
+	.jsps-extras-promo-list {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (forced-colors: active) {
+	.jsps-extras-promo {
+		border: 1px solid CanvasText;
+	}
+}
+
 .jsps-donation {
 	opacity: .2;
 }
@@ -1709,7 +2255,7 @@ ul+.juiz-changelog-version-number {
 }
 
 .nobs-modal-actions.nobs-modal-actions.nobs-modal-actions button {
-	padding: 8px 16px;
+	padding: 4px 16px;
 	background: var(--jsps-brand-code-bg);
 	color: var(--jsps-brand-color-4w);
 }
@@ -1923,4 +2469,1326 @@ ul+.juiz-changelog-version-number {
 .dark-mode [id="juiz-sps"] .juiz_bottom_links em,
 .dark-mode [id="juiz-sps"] .juiz_bottom_links a {
 	color: white;
+}
+/* Extras teaser under the skins (3.0.0): no picture of the old networks. */
+.jsps-shop-promotion.jsps-extras-teaser {
+	flex-wrap: wrap;
+	gap: 16px;
+	padding-top: 32px;
+	padding-bottom: 32px;
+	background-image: none;
+}
+
+.jsps-extras-teaser .jsps-promo-text {
+	color: var(--jsps-brand-code-light);
+}
+
+.jsps-shop-promotion .jsps-shop-promo-link {
+	position: relative;
+	margin: 0 0 0 auto;
+}
+
+/* ==========================================================================
+   Since 3.0.0: settings layout. Header with the Save button, horizontal tabs,
+   live preview band, settings as cards, support sidebar.
+   Scoped to .jsps-settings (the settings page only), after the older rules.
+   ========================================================================== */
+
+/* The icon font, for the previews: a @font-face inside a shadow root is ignored. */
+@font-face {
+	font-family: 'jsps-icons';
+	src: url('../../skins/common/fonts/jsps.woff2?233') format('woff2'),
+	     url('../../skins/common/fonts/jsps.woff?233') format('woff');
+	font-weight: normal;
+	font-style: normal;
+}
+
+.jsps-settings {
+	--jsps-header-top: 32px;
+	--jsps-header-h: 64px;
+	--jsps-card-border: #DCDCDE;
+	--jsps-muted: #50575E;
+	max-width: 1280px;
+	margin-right: 20px;
+}
+
+.js [id="juiz-sps"].jsps-settings {
+	display: block;
+}
+
+@media (max-width: 782px) {
+	.jsps-settings {
+		--jsps-header-top: 46px;
+		margin-right: 10px;
+	}
+}
+
+/* Header. */
+.jsps-settings .jsps-header {
+	position: sticky;
+	top: var(--jsps-header-top);
+	z-index: 20;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px 24px;
+	min-height: var(--jsps-header-h);
+	box-sizing: border-box;
+	margin-top: 16px;
+	padding: 10px 24px;
+	background: var(--jsps-brand-dark);
+	border-radius: 12px 12px 0 0;
+}
+
+.jsps-settings .jsps-header h1 {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 0;
+}
+
+.jsps-settings .jsps-header h1 img {
+	width: auto;
+	height: 32px;
+}
+
+.jsps-settings .jsps-version {
+	padding: 2px 8px;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.5;
+	color: var(--jsps-brand-dark);
+	background: #A9DDEB;
+	border-radius: 999px;
+}
+
+.jsps-settings .jsps-header-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 20px;
+}
+
+.jsps-settings .jsps-header-actions a {
+	font-size: 14px;
+	color: #A9DDEB;
+}
+
+.jsps-settings .jsps-header-actions a:hover,
+.jsps-settings .jsps-header-actions a:focus {
+	color: #FFF;
+}
+
+.jsps-settings .jsps-unsaved {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	color: #F4C542;
+}
+
+.jsps-settings .jsps-unsaved[hidden] {
+	display: none;
+}
+
+.jsps-settings .jsps-unsaved-dot {
+	width: 8px;
+	height: 8px;
+	background: currentColor;
+	border-radius: 50%;
+}
+
+.jsps-settings .jsps-save {
+	min-height: 40px;
+	padding: 8px 20px;
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--jsps-brand-dark);
+	background: #F4C542;
+	border: 0;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.jsps-settings .jsps-save:hover,
+.jsps-settings .jsps-save:focus {
+	background: #F8D66E;
+}
+
+.jsps-settings .jsps-header a:focus-visible,
+.jsps-settings .jsps-save:focus-visible {
+	outline: 2px solid #FFF;
+	outline-offset: 2px;
+	box-shadow: none;
+}
+
+/* Tabs: a row under the header (the older rules made a column). */
+.jsps-settings .jsps-tabs {
+	position: static;
+	margin: 0;
+	padding: 0 16px;
+	background: var(--jsps-brand-darklight);
+	border-radius: 0 0 12px 12px;
+}
+
+.jsps-settings .jsps-tabs::after,
+.jsps-settings .jsps-tabs a::before,
+.jsps-settings .jsps-tabs a::after,
+.jsps-settings .jsps-tabs li:last-child::before {
+	display: none;
+}
+
+.jsps-settings .jsps-tabs ul {
+	position: static;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.jsps-settings .jsps-tabs li,
+.jsps-settings .jsps-tabs li:last-child {
+	border: 0;
+	background: none;
+}
+
+.jsps-settings .jsps-tabs a,
+.jsps-settings .jsps-tabs li:last-child a,
+.jsps-settings .jsps-tabs li.jsps-tab-extra a {
+	padding: 14px 16px;
+	font-size: 14px;
+	font-weight: 600;
+	color: #C9E3EB;
+	background: transparent;
+}
+
+.jsps-settings .jsps-tabs li a:hover,
+.jsps-settings .jsps-tabs li a:focus {
+	color: #FFF;
+	background: rgba(255, 255, 255, .06);
+}
+
+.jsps-settings .jsps-tabs li a[aria-selected="true"] {
+	color: #FFF;
+	background: transparent;
+	box-shadow: inset 0 -3px 0 #38BDE0;
+}
+
+/* Extras and premium modules: gold. */
+.jsps-settings .jsps-tabs li:last-child a,
+.jsps-settings .jsps-tabs li.jsps-tab-extra a,
+.jsps-settings .jsps-tabs li:last-child a:hover,
+.jsps-settings .jsps-tabs li.jsps-tab-extra a:hover,
+.jsps-settings .jsps-tabs li:last-child a[aria-selected="true"],
+.jsps-settings .jsps-tabs li.jsps-tab-extra a[aria-selected="true"] {
+	color: #F4C542;
+}
+
+.jsps-settings .jsps-tabs li:last-child a[aria-selected="true"],
+.jsps-settings .jsps-tabs li.jsps-tab-extra a[aria-selected="true"] {
+	box-shadow: inset 0 -3px 0 #F4C542;
+}
+
+.jsps-settings .jsps-tabs li a:focus-visible {
+	outline: 2px solid #FFF;
+	outline-offset: -4px;
+}
+
+/* Live preview band, sticky under the header. */
+.jsps-settings .jsps-preview {
+	position: sticky;
+	top: calc(var(--jsps-header-top) + var(--jsps-header-h));
+	z-index: 10;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px 32px;
+	margin-top: 20px;
+	padding: 16px 24px;
+	background: #FFF;
+	border: 1px solid var(--jsps-card-border);
+	border-radius: 10px;
+	box-shadow: 0 8px 18px -12px rgba(10, 41, 51, .4);
+}
+
+.jsps-settings .jsps-preview[hidden] {
+	display: none;
+}
+
+.jsps-settings .jsps-preview-text {
+	flex: 1 1 200px;
+}
+
+.jsps-settings .jsps-preview-text h3 {
+	margin: 0;
+	font-size: 16px;
+}
+
+.jsps-settings .jsps-preview-text p {
+	margin: 2px 0 0;
+	font-size: 13px;
+	color: var(--jsps-muted);
+}
+
+.jsps-settings .jsps-preview-stage {
+	flex: 999 1 560px;
+	min-width: 0;
+	padding: 12px 16px;
+	background: #FBFBFC;
+	border: 1px dashed #C3C4C7;
+	border-radius: 8px;
+}
+
+.jsps-settings .jsps-preview-sample {
+	margin: 0 0 4px;
+	font-size: 13px;
+	color: var(--jsps-muted);
+}
+
+/* Settings and support side by side. */
+.jsps-settings .jsps-layout {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	gap: 20px;
+	margin-top: 20px;
+}
+
+.jsps-settings .jsps-main-body {
+	flex: 999 1 600px;
+	min-width: 0;
+	padding: 0;
+	background: none;
+	border: 0;
+}
+
+.jsps-settings .jsps-main-body form {
+	display: block;
+	padding: 0;
+}
+
+.jsps-settings .jsps-tab-container > h2 {
+	margin: 0;
+	font-size: 22px;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+.jsps-settings .juiz_sps_section_intro {
+	margin: 4px 0 16px;
+	font-size: 14px;
+	color: var(--jsps-muted);
+}
+
+/* Each setting is a card. */
+.jsps-settings .jsps-tab-container .form-table {
+	margin: 0;
+}
+
+.jsps-settings .jsps-tab-container .form-table tr {
+	margin: 0 0 16px;
+	padding: 20px 24px;
+	background: #FFF;
+	border: 1px solid var(--jsps-card-border);
+	border-radius: 10px;
+}
+
+.jsps-settings .jsps-tab-container .form-table th {
+	margin: 0;
+	padding: 0;
+	font-size: 16px;
+	border: 0;
+}
+
+.jsps-settings .jsps-tab-container .form-table td {
+	margin: 10px 0 0;
+	padding: 0;
+}
+
+.jsps-settings .jsps-tab-container .form-table th em {
+	display: block;
+	margin-top: 2px;
+	font-size: 13px;
+	font-weight: 400;
+	color: var(--jsps-muted);
+}
+
+.jsps-settings .jsps-field-intro {
+	margin: 0 0 12px;
+	font-size: 13px;
+	color: var(--jsps-muted);
+}
+
+.jsps-settings .jsps-form-end {
+	margin: 4px 0 24px;
+}
+
+/* Skins: a grid of cards, previews drawn with the chosen networks. */
+.jsps-settings fieldset:has(> .jsps-skin-card) {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: 12px;
+}
+
+.jsps-settings .jsps-skin-card.juiz_sps_styles_options {
+	position: relative;
+	display: block;
+	margin: 0 !important;
+}
+
+.jsps-settings .jsps-skin-card input[type="radio"] {
+	position: absolute;
+	top: 14px;
+	left: 14px;
+	margin: 0;
+}
+
+.jsps-settings .jsps-skin-card label {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	height: 100%;
+	box-sizing: border-box;
+	margin: 0 !important;
+	padding: 12px 12px 12px 40px;
+	background: #FFF;
+	border: 1px solid var(--jsps-card-border);
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+.jsps-settings .jsps-skin-card label:hover {
+	border-color: #8C8F94;
+}
+
+.jsps-settings .jsps-skin-card input:checked + label {
+	border: 2px solid #00799A;
+	padding: 11px 11px 11px 39px;
+	box-shadow: 0 0 0 3px #CDEBF3;
+}
+
+.jsps-settings .jsps-skin-card input:focus-visible + label {
+	outline: 2px solid #00799A;
+	outline-offset: 2px;
+}
+
+.jsps-settings .jsps-skin-card .juiz_sps_demo_styles {
+	display: block;
+	min-height: 36px;
+}
+
+.jsps-settings .jsps-skin-card .juiz_sps_demo_styles img {
+	max-width: 100%;
+	height: auto;
+}
+
+.jsps-settings .jsps-skin-meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-top: auto;
+}
+
+.jsps-settings .jsps-skin-meta .juiz_sps_style_name {
+	margin: 0;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.jsps-settings .jsps-skin-badge {
+	flex: none;
+	padding: 1px 6px;
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--jsps-brand-dark);
+	background: #F4C542;
+	border-radius: 4px;
+}
+
+/* Your buttons: the chosen networks, in order. */
+.jsps-settings .jsps-chosen {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.jsps-settings .jsps-chosen-item {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 4px 6px 4px 8px;
+	background: #F6F7F7;
+	border: 1px solid var(--jsps-light-gray);
+	border-radius: 8px;
+}
+
+.jsps-settings .jsps-chosen-item[hidden] {
+	display: none;
+}
+
+.jsps-settings .jsps-chosen-item.is-dragging {
+	position: relative;
+	z-index: 2;
+	background: #FFF;
+	box-shadow: 0 8px 20px -8px rgba(10, 41, 51, .45);
+}
+
+.jsps-settings .jsps-drag-handle {
+	flex: none;
+	width: 14px;
+	height: 28px;
+	cursor: grab;
+	touch-action: none;
+	background: radial-gradient(circle, #8C8F94 1.4px, transparent 1.6px) 0 0 / 7px 7px;
+}
+
+.jsps-settings .jsps-chosen-item.is-dragging .jsps-drag-handle {
+	cursor: grabbing;
+}
+
+.jsps-settings .jsps-net-icon,
+.jsps-picker .jsps-net-icon {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	color: var(--jsps-net-color, #3C434A);
+}
+
+.jsps-settings .jsps-net-icon i,
+.jsps-picker .jsps-net-icon i {
+	display: inline-flex;
+	font-size: 18px;
+	font-style: normal;
+}
+
+.jsps-settings .jsps-net-icon svg,
+.jsps-picker .jsps-net-icon svg {
+	width: 18px;
+	height: 18px;
+	fill: currentColor;
+}
+
+.jsps-settings .jsps-chosen-name {
+	flex-grow: 1;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.jsps-settings .jsps-icon-button,
+.jsps-picker .jsps-icon-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 36px;
+	height: 36px;
+	padding: 0;
+	color: #3C434A;
+	background: transparent;
+	border: 0;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.jsps-settings .jsps-icon-button:hover,
+.jsps-settings .jsps-icon-button:focus,
+.jsps-picker .jsps-icon-button:hover,
+.jsps-picker .jsps-icon-button:focus {
+	background: #E3F4F9;
+}
+
+.jsps-settings .jsps-icon-button:focus-visible,
+.jsps-picker .jsps-icon-button:focus-visible {
+	outline: 2px solid #00799A;
+	outline-offset: 1px;
+}
+
+.jsps-settings .jsps-icon-button[aria-disabled="true"] {
+	opacity: .35;
+	cursor: default;
+}
+
+.jsps-settings .jsps-icon-button.is-remove {
+	color: #B32D2E;
+}
+
+.jsps-settings .jsps-chosen-empty {
+	margin: 0;
+	padding: 12px;
+	font-size: 13px;
+	color: var(--jsps-muted);
+	border: 1px dashed #C3C4C7;
+	border-radius: 8px;
+}
+
+.jsps-settings .jsps-chosen-empty[hidden] {
+	display: none;
+}
+
+.jsps-settings .jsps-often {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 14px;
+}
+
+.jsps-settings .jsps-often-list {
+	display: contents;
+}
+
+.jsps-settings .jsps-often-label {
+	font-size: 13px;
+	font-weight: 600;
+	color: #3C434A;
+}
+
+.jsps-settings .jsps-often-label[hidden] {
+	display: none;
+}
+
+.jsps-settings .jsps-often-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-height: 36px;
+	padding: 4px 10px 4px 6px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #00566E;
+	background: #E3F4F9;
+	border: 0;
+	border-radius: 999px;
+	cursor: pointer;
+}
+
+.jsps-settings .jsps-often-chip:hover,
+.jsps-settings .jsps-often-chip:focus {
+	background: #C8EAF3;
+}
+
+.jsps-settings .jsps-often-chip:focus-visible {
+	outline: 2px solid #00799A;
+	outline-offset: 2px;
+}
+
+.jsps-settings .jsps-often-chip .jsps-net-icon {
+	width: 20px;
+	height: 20px;
+}
+
+.jsps-settings .jsps-often-chip .dashicons {
+	width: 16px;
+	height: 16px;
+	font-size: 16px;
+}
+
+/* The picker of every network. */
+.jsps-picker {
+	width: min(780px, 92vw);
+	max-height: 86vh;
+	padding: 0;
+	border: 0;
+	border-radius: 12px;
+	box-shadow: 0 24px 64px rgba(0, 0, 0, .35);
+}
+
+.jsps-picker[open] {
+	display: flex;
+	flex-direction: column;
+}
+
+.jsps-picker::backdrop {
+	background: rgba(16, 24, 32, .72);
+}
+
+.jsps-picker-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 16px 24px 0;
+}
+
+.jsps-picker-head h3 {
+	margin: 0;
+	font-size: 20px;
+}
+
+.jsps-picker-tools {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px 24px;
+}
+
+.jsps-picker-search {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.jsps-picker-search input {
+	padding: 8px 12px;
+	font-size: 15px;
+}
+
+.jsps-picker-kinds {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+
+.jsps-picker-kinds button {
+	min-height: 36px;
+	padding: 4px 14px;
+	font-size: 13px;
+	font-weight: 600;
+	color: #1D2327;
+	background: #FFF;
+	border: 1px solid #C3C4C7;
+	border-radius: 999px;
+	cursor: pointer;
+}
+
+.jsps-picker-kinds button[aria-pressed="true"] {
+	color: #FFF;
+	background: var(--jsps-brand-dark);
+	border-color: var(--jsps-brand-dark);
+}
+
+.jsps-picker-kinds button:focus-visible,
+.jsps-picker-row:focus-within {
+	outline: 2px solid #00799A;
+	outline-offset: 2px;
+}
+
+.jsps-picker-list {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	align-content: start;
+	gap: 6px;
+	margin: 0;
+	padding: 0 24px 12px;
+	overflow-y: auto;
+	list-style: none;
+}
+
+.jsps-picker-list li {
+	margin: 0;
+}
+
+.jsps-picker-list li[hidden],
+.jsps-picker-none[hidden] {
+	display: none;
+}
+
+.jsps-picker-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 52px;
+	box-sizing: border-box;
+	padding: 6px 12px;
+	background: #FFF;
+	border: 1px solid #E3E8ED;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+.jsps-picker-row:has(input:checked) {
+	background: #E3F4F9;
+	border-color: #9FD3E3;
+}
+
+.jsps-picker-row input {
+	margin: 0;
+}
+
+.jsps-picker-text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.jsps-picker-name {
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.jsps-picker-hint {
+	font-size: 12px;
+	color: #50575E;
+}
+
+.jsps-picker-none {
+	margin: 0;
+	padding: 0 24px 16px;
+	font-size: 14px;
+}
+
+.jsps-picker-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	padding: 14px 24px;
+	background: #F6F7F7;
+	border-top: 1px solid #DCDCDE;
+}
+
+.jsps-picker-count {
+	flex-grow: 1;
+	margin: 0;
+	font-size: 13px;
+}
+
+/* Button options. */
+.jsps-settings .jsps-check-row {
+	display: flex;
+	align-items: flex-start;
+	gap: 10px;
+	margin: 0 0 10px;
+}
+
+.jsps-settings .jsps-check-row input {
+	margin: 2px 0 0;
+}
+
+.jsps-settings .jsps-check-row .description {
+	display: block;
+	font-size: 13px;
+}
+
+/* Shortcode. */
+.jsps-settings .jsps-shortcode {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.jsps-settings .jsps-shortcode-code {
+	flex: 1 1 320px;
+	padding: 10px 12px;
+	font-size: 13px;
+	color: var(--jsps-brand-dark);
+	background: #F0F6FC;
+	border: 1px solid #C3DDEA;
+	border-radius: 6px;
+	overflow-wrap: anywhere;
+}
+
+/* Placement: a card per choice, with a drawing of the page. */
+.jsps-settings .jsps-place-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+	gap: 12px;
+}
+
+.jsps-settings .jsps-place-card.juiz_sps_options_p {
+	position: relative;
+	display: block;
+	margin: 0;
+}
+
+.jsps-settings .jsps-place-card input[type="radio"] {
+	position: absolute;
+	top: 12px;
+	left: 12px;
+	margin: 0;
+}
+
+.jsps-settings .jsps-place-card label {
+	display: block;
+	height: 100%;
+	box-sizing: border-box;
+	margin: 0 !important;
+	padding: 12px 12px 16px;
+	text-align: center;
+	background: #FFF;
+	border: 1px solid var(--jsps-card-border);
+	border-radius: 10px;
+	cursor: pointer;
+}
+
+.jsps-settings .jsps-place-card input:checked + label {
+	border: 2px solid #00799A;
+	padding: 11px 11px 15px;
+	box-shadow: 0 0 0 3px #CDEBF3;
+}
+
+.jsps-settings .jsps-place-card input:focus-visible + label {
+	outline: 2px solid #00799A;
+	outline-offset: 2px;
+}
+
+.jsps-settings .jsps-place-drawing {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	width: 120px;
+	margin: 16px auto 12px;
+	padding: 10px;
+	background: #F6F7F7;
+	border-radius: 6px;
+}
+
+.jsps-settings .jsps-place-drawing span {
+	height: 6px;
+	background: #C3C4C7;
+	border-radius: 3px;
+}
+
+.jsps-settings .jsps-place-drawing span:nth-child(3) {
+	width: 85%;
+}
+
+.jsps-settings .jsps-place-drawing span:nth-child(5) {
+	width: 60%;
+}
+
+.jsps-settings .jsps-place-drawing .is-on {
+	height: 14px;
+	background: repeating-linear-gradient(90deg, #00799A 0 22px, transparent 22px 26px);
+	border-radius: 4px;
+}
+
+.jsps-settings .jsps-place-drawing .is-off {
+	height: 14px;
+	background: none;
+	border: 1px dashed #C3C4C7;
+	border-radius: 4px;
+	box-sizing: border-box;
+}
+
+.jsps-settings .jsps-place-card strong {
+	display: block;
+	font-size: 14px;
+}
+
+.jsps-settings .jsps-place-hint {
+	display: block;
+	margin-top: 2px;
+	font-size: 12px;
+	color: var(--jsps-muted);
+}
+
+/* Content types: chips. */
+.jsps-settings fieldset:has(input[name$="[juiz_sps_display_in_types][]"]) {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.jsps-settings fieldset:has(input[name$="[juiz_sps_display_in_types][]"]) > .juiz_sps_options_p {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-height: 44px;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 4px 14px;
+	background: #FFF;
+	border: 1px solid #C3C4C7;
+	border-radius: 999px;
+}
+
+.jsps-settings fieldset:has(input[name$="[juiz_sps_display_in_types][]"]) > .juiz_sps_options_p:has(input:checked) {
+	background: #E3F4F9;
+	border-color: #00799A;
+}
+
+/* Support sidebar. */
+.jsps-settings .jsps-support {
+	flex: 1 1 280px;
+	min-width: 0;
+	box-sizing: border-box;
+	padding: 20px;
+	color: #C9E3EB;
+	background: var(--jsps-brand-dark);
+	border-radius: 10px;
+}
+
+.jsps-settings .jsps-support h2 {
+	margin: 0;
+	font-size: 17px;
+	color: #FFF;
+}
+
+.jsps-settings .jsps-support p {
+	margin: 6px 0 0;
+	font-size: 13px;
+	line-height: 1.5;
+}
+
+.jsps-settings .jsps-support-actions {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.jsps-settings .jsps-support-actions a,
+.jsps-settings .jsps-support-actions .jsps-support-share {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-height: 40px;
+	box-sizing: border-box;
+	width: auto;
+	margin: 0;
+	padding: 6px 10px;
+	font-size: 13px;
+	font-weight: 700;
+	color: #FFF;
+	text-decoration: none;
+	background: transparent;
+	border: 1px solid #5C8A99;
+	border-radius: 6px;
+	cursor: pointer;
+}
+
+.jsps-settings .jsps-support-actions .jsps-support-main {
+	grid-column: 1 / -1;
+	color: var(--jsps-brand-dark);
+	background: #F4C542;
+	border-color: #F4C542;
+}
+
+.jsps-settings .jsps-support-actions a:hover,
+.jsps-settings .jsps-support-actions .jsps-support-share:hover {
+	background: rgba(255, 255, 255, .08);
+}
+
+.jsps-settings .jsps-support-actions .jsps-support-main:hover {
+	background: #F8D66E;
+}
+
+.jsps-settings .jsps-support-actions a:focus-visible,
+.jsps-settings .jsps-support-actions .jsps-support-share:focus-visible,
+.jsps-settings .jsps-support-more a:focus-visible {
+	outline: 2px solid #FFF;
+	outline-offset: 2px;
+}
+
+.jsps-settings .jsps-support-actions .dashicons {
+	width: 16px;
+	height: 16px;
+	font-size: 16px;
+}
+
+.jsps-settings .jsps-support-more a {
+	color: #A9DDEB;
+}
+
+@media (forced-colors: active) {
+	.jsps-settings .jsps-tabs li a[aria-selected="true"] {
+		border-bottom: 3px solid CanvasText;
+	}
+
+	.jsps-settings .jsps-skin-card input:checked + label,
+	.jsps-settings .jsps-place-card input:checked + label {
+		border-width: 3px;
+	}
+}
+
+/* Since 3.0.0: titles and promo inside the new layout (older global rules reset). */
+.jsps-settings .jsps-tab-container > h2,
+.jsps-settings .jsps-support h2 {
+	padding: 0;
+	border: 0;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+.jsps-settings .jsps-tab-container > h2 {
+	margin-top: 4px;
+	color: #1D2327;
+}
+
+.jsps-settings .jsps-preview-text h3,
+.jsps-picker-head h3 {
+	font-weight: 700;
+	color: #1D2327;
+}
+
+.jsps-settings .jsps-shop-promotion {
+	margin: 16px 0 0;
+	padding: 24px;
+	border-radius: 8px;
+}
+
+.jsps-settings .notice,
+.jsps-settings div.updated,
+.jsps-settings div.error {
+	margin: 20px 0 0;
+}
+
+/* Since 3.0.0: no inherited offsets in the new layout. */
+.jsps-settings [id="jsps-all-tabs"],
+.jsps-settings .jsps-tab-container,
+.jsps-settings .jsps-main-body {
+	margin-left: 0;
+	margin-right: 0;
+	padding-left: 0;
+	padding-right: 0;
+}
+
+.jsps-settings .jsps-tab-container .form-table {
+	width: 100%;
+	box-sizing: border-box;
+}
+
+.jsps-settings .jsps-tab-container .form-table tr {
+	box-sizing: border-box;
+}
+
+/* Small screens: nothing sticks, the content needs the room. */
+@media (max-width: 782px) {
+	.jsps-settings .jsps-header,
+	.jsps-settings .jsps-preview {
+		position: static;
+	}
+
+	.jsps-settings .jsps-header,
+	.jsps-settings .jsps-tab-container .form-table tr,
+	.jsps-settings .jsps-preview {
+		padding-left: 16px;
+		padding-right: 16px;
+	}
+}
+
+.jsps-settings .juiz_option_twitter_name {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px 8px;
+}
+
+/* Since 3.0.0, second pass. */
+
+/* Skins: one per row, the name first, the preview on the rest of the row. */
+.jsps-settings fieldset:has(> .jsps-skin-card) {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.jsps-settings .jsps-skin-card label {
+	flex-direction: row;
+	align-items: center;
+	gap: 16px;
+	min-height: 64px;
+}
+
+.jsps-settings .jsps-skin-card .jsps-skin-meta {
+	order: -1;
+	flex: 0 0 200px;
+	flex-direction: column;
+	align-items: flex-start;
+	justify-content: center;
+	gap: 4px;
+	margin: 0;
+}
+
+.jsps-settings .jsps-skin-card .juiz_sps_demo_styles {
+	flex: 1 1 auto;
+	min-width: 0;
+	min-height: 0;
+}
+
+@media (max-width: 600px) {
+	.jsps-settings .jsps-skin-card label {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 8px;
+	}
+
+	.jsps-settings .jsps-skin-card .jsps-skin-meta {
+		flex-basis: auto;
+	}
+}
+
+/* The preview stuck under the header: square top corners. */
+.jsps-settings .jsps-preview.is-stuck {
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+}
+
+/* Drag & drop: positions measured from the list. */
+.jsps-settings .jsps-chosen {
+	position: relative;
+}
+
+.jsps-settings .jsps-chosen.is-sorting {
+	user-select: none;
+}
+
+/* No match in the picker. */
+.jsps-picker-none {
+	padding: 0 24px 16px;
+}
+
+.jsps-picker-none p {
+	margin: 0 0 10px;
+	font-size: 13px;
+}
+
+/* Support sidebar: donations, contribution, extras. */
+.jsps-settings .jsps-support h3 {
+	margin: 20px 0 0;
+	padding: 16px 0 0;
+	font-size: 14px;
+	font-weight: 700;
+	letter-spacing: 0;
+	color: #FFF;
+	border-top: 1px solid rgba(255, 255, 255, .15);
+}
+
+.jsps-settings .jsps-support h3 + .jsps-support-actions {
+	margin-top: 10px;
+}
+
+.jsps-settings .jsps-support-actions,
+.jsps-settings .jsps-support-actions.is-donate {
+	grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+}
+
+.jsps-settings .jsps-support-actions.is-donate a {
+	color: var(--jsps-brand-dark);
+	background: #F4C542;
+	border-color: #F4C542;
+}
+
+.jsps-settings .jsps-support-actions.is-donate a:hover,
+.jsps-settings .jsps-support-actions.is-donate a:focus {
+	background: #F8D66E;
+}
+
+.jsps-settings .jsps-support p + .jsps-support-actions {
+	margin-top: 10px;
+}
+
+/* Since 3.0.0: the skin cards take the whole row (older label rules are more specific). */
+[id="juiz-sps"].jsps-settings .jsps-skin-card input[type="radio"] + label {
+	display: flex;
+	box-sizing: border-box;
+	width: 100%;
+	margin: 0 !important;
+	vertical-align: top;
+}
+
+.jsps-settings .jsps-skin-card input[type="radio"] {
+	top: 50%;
+	transform: translateY(-50%);
+}
+
+@media (max-width: 600px) {
+	.jsps-settings .jsps-skin-card input[type="radio"] {
+		top: 14px;
+		transform: none;
+	}
+}
+
+/* Since 3.0.0, third pass. */
+
+/* Skin support notices of "Show only social icon?" and "Prefer Compact Display". */
+.jsps-settings .form-table td .juiz-sps-notif.is-inline {
+	margin-top: 0;
+}
+
+/* The title and intro of the first tab, above the preview. */
+.jsps-settings .jsps-tab-head {
+	margin-top: 20px;
+}
+
+.jsps-settings .jsps-tab-head[hidden] {
+	display: none;
+}
+
+.jsps-settings .jsps-tab-head h2 {
+	margin: 0;
+	padding: 0;
+	font-size: 22px;
+	letter-spacing: 0;
+	text-transform: none;
+	color: #1D2327;
+	border: 0;
+}
+
+.jsps-settings .jsps-tab-head .juiz_sps_section_intro {
+	margin: 4px 0 0;
+}
+
+.jsps-settings .jsps-tab-head + .jsps-preview {
+	margin-top: 12px;
+}
+
+/* Support sidebar: donations 2 + 1 full row; Rate and Share on a row, Translate on a full row. */
+.jsps-settings .jsps-support-actions,
+.jsps-settings .jsps-support-actions.is-donate {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.jsps-settings .jsps-support-actions.is-donate a:nth-child(3) {
+	grid-column: 1 / -1;
+}
+
+.jsps-settings .jsps-support-actions .jsps-support-share {
+	order: 2;
+}
+
+.jsps-settings .jsps-support-actions a[href*="translate.wordpress.org"] {
+	order: 3;
+	grid-column: 1 / -1;
+	text-align: center;
+}
+
+.jsps-settings .jsps-support-actions .jsps-support-share .dashicons,
+.jsps-settings .jsps-support-actions .jsps-support-share i {
+	color: inherit;
+}
+
+/* Extras tab: same frame as the other tabs. Its blocks are cards themselves: no blue background, no card around them. */
+.jsps-settings .jsps-skins-list {
+	margin: 0;
+	padding: 0;
+	background: none;
+}
+
+.jsps-settings .jsps-tab-container .form-table tr.jsps-row-hidden-title {
+	padding: 0;
+	background: none;
+	border: 0;
+}
+
+.jsps-settings .jsps-tab-container .form-table tr.jsps-row-hidden-title > td {
+	margin: 0;
+}
+
+.jsps-settings .jsps-skins-list .nobs-extras-panel {
+	margin: 0;
+}
+
+.jsps-settings .jsps-skins-list .jsps-h3-like {
+	margin: 32px 0 0;
+	font-size: 17px;
+	font-weight: 700;
+	color: #1D2327;
+}
+
+[id="juiz-sps"].jsps-settings .jsps-support .jsps-support-share .dashicons {
+	color: inherit;
+	opacity: 1;
 }

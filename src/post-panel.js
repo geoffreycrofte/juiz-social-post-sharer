@@ -3,11 +3,13 @@
 /**
  * "Sharing buttons" panel of the block editor (since 2.6.0).
  * Replaces the classic metabox on WP 6.6+. Saved with the post through the `jsps_sharing` REST field.
+ *
+ * Since 3.0.0, modules add their fields with a `<Fill name="NobsSharingPanel">` (UTM Pro…).
  */
 import { registerPlugin } from '@wordpress/plugins';
 import * as editor from '@wordpress/editor';
 import { useSelect, useDispatch } from '@wordpress/data';
-import { CheckboxControl, Button } from '@wordpress/components';
+import { CheckboxControl, Button, Slot } from '@wordpress/components';
 import { createElement, useState, useId } from '@wordpress/element';
 import { __, _n, sprintf } from '@wordpress/i18n';
 
@@ -102,6 +104,8 @@ const SharingPanel = () => {
 					</div>
 				</div>
 			) }
+
+			<Slot name="NobsSharingPanel" />
 		</PluginDocumentSettingPanel>
 	);
 };

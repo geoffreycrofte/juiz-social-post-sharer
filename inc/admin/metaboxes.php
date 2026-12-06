@@ -36,6 +36,18 @@ if ( ! function_exists( 'jsps_hide_buttons_f' ) ) {
 		echo '<input id="jsps_metabox_hide_buttons" type="checkbox"' . $checked . ' name="jsps_metabox_hide_buttons" /> <label for="jsps_metabox_hide_buttons">' . esc_html__( 'Hide sharing buttons for this post.', 'juiz-social-post-sharer' ) . '</label>';
 
 		jsps_counters_metabox_fields( $post );
+
+		/**
+		 * Prints more fields in the "Sharing buttons" box of the classic editor (modules like UTM Pro).
+		 * They're saved by their own `save_post` callback, with their own nonce.
+		 * In the block editor, fill the `NobsSharingPanel` slot of the panel instead.
+		 *
+		 * @hook jsps_post_settings_fields
+		 *
+		 * @since  3.0.0 First version
+		 * @param  {WP_Post} $post The edited post.
+		 */
+		do_action( 'jsps_post_settings_fields', $post );
 	}
 }
 

@@ -98,8 +98,8 @@ function jsps_admin_notice_after_update() {
 		return;
 	}
 
-	// If user asked to hide it.
-	$user_options = jsps_get_user_options( 'notice-upgrade-2.0.0' );
+	// If user asked to hide it. No dots in the ID: the removal saves it through sanitize_key().
+	$user_options = jsps_get_user_options( 'notice-upgrade-3-0-0' );
 	$user_removed_it = $user_options === false || $user_options === null ? false : true;
 
 	if ( $user_removed_it ) {
@@ -109,13 +109,13 @@ function jsps_admin_notice_after_update() {
 	$removal_action_name = 'juiz_sps_notice_removal';
 	$removal_nonce = wp_create_nonce( $removal_action_name );
 	?>
-	<div class="notice notice-success is-dismissible juiz-sps-notice" data-notice="upgrade-2.0.0" data-nonce="<?php echo $removal_nonce; ?>">
+	<div class="notice notice-success is-dismissible juiz-sps-notice" data-notice="upgrade-3-0-0" data-nonce="<?php echo $removal_nonce; ?>">
 		<div class="jsps-notice-header">
 			<h1>
 				<img src="<?php echo JUIZ_SPS_PLUGIN_ASSETS . 'admin/nobs-logo-light.svg' ?>" width="249" height="48" alt="Nobs • Share Buttons">
 			</h1>
 			<p>
-				<?php _e( 'Congratulations! Your sharing buttons are now in version 2.0', 'juiz-social-post-sharer' ); ?>
+				<?php esc_html_e( 'Your share buttons are now in version 3.0', 'juiz-social-post-sharer' ); ?>
 			</p>
 		</div>
 		<div class="jsps-notice-content">
@@ -141,11 +141,11 @@ function jsps_admin_notice_after_update() {
 				</p>
 
 				<p class="jsps-h2" role="heading" aria-level="2">
-					<?php _e( 'New Settings', 'juiz-social-post-sharer' ); ?>
+					<?php esc_html_e( '17 New Buttons', 'juiz-social-post-sharer' ); ?>
 				</p>
 
 				<p>
-					<?php _e( 'You can now re-order your buttons and enjoy the new admin interface.', 'juiz-social-post-sharer' ); ?>
+					<?php esc_html_e( 'Threads, Snapchat, Viber, SMS, Copy link… Evernote, Pocket and Viadeo are retired.', 'juiz-social-post-sharer' ); ?>
 				</p>
 
 				<p>
@@ -249,7 +249,7 @@ function jsps_admin_notice_after_update() {
 					<?php _e( 'What’s New?', 'juiz-social-post-sharer' ); ?>
 				</p>
 
-				<p><?php _e( 'I gathered some information in the welcome page, stay tuned of news!', 'juiz-social-post-sharer' ); ?></p>
+				<p><?php esc_html_e( 'Everything about this version is on the Welcome page.', 'juiz-social-post-sharer' ); ?></p>
 
 				<p>
 					<a href="<?php echo jsps_get_welcome_url(); ?>" class="button jsps-button"><?php _e( 'Visit Welcome Page', 'juiz-social-post-sharer' ); ?></a>
@@ -274,40 +274,12 @@ function jsps_admin_notice_after_update() {
 				
 				<div id="jsps-shop-promotion" class="jsps-shop-promotion">
 					<p class="jsps-shop-promo-text">
-						<span class="jsps-promo-big-text">
-							<?php _e( 'New Skin Shop', 'juiz-social-post-sharer'); ?>
-						</span>
-						<span class="jsps-promo-text">
-							<?php _e( 'Free &amp; Premium Button Skins', 'juiz-social-post-sharer' ); ?>
-						</span>
+						<span class="jsps-promo-big-text"><?php esc_html_e( 'Extras Shop', 'juiz-social-post-sharer' ); ?></span>
+						<span class="jsps-promo-text"><?php esc_html_e( 'Premium button skins', 'juiz-social-post-sharer' ); ?></span>
 					</p>
-					<div class="jsps-shop-promo-form">
-						<!-- Begin Mailchimp Signup Form -->
-						<div id="mc_embed_signup">
-							<form action="https://gmail.us10.list-manage.com/subscribe/post?u=5339b8dfa2b000a82251effc3&amp;id=c9c0f762f1" method="post" id="mc-embedded-subscribe-form" name="mc-embedded-subscribe-form" class="validate" target="_blank" novalidate>
-								<div id="mc_embed_signup_scroll">
-									<div class="mc-field-group">
-										<label for="mce-EMAIL" form="mc-embedded-subscribe-form">
-											<?php _e( 'Soon! Be the first to know', 'juiz-social-post-sharer' ); ?>
-										</label>
-										<input type="email" value="" name="EMAIL" class="required email" id="mce-EMAIL" form="mc-embedded-subscribe-form" placeholder="<?php echo esc_attr( __( 'Email Address', 'juiz-social-post-sharer' ) ); ?>">
-									</div>
-
-									<!-- real people should not fill this in and expect good things - do not remove this or risk form bot signups-->
-									<div style="position: absolute; left: -5000px;" aria-hidden="true"><input type="text" name="b_5339b8dfa2b000a82251effc3_c9c0f762f1" tabindex="-1" value=""></div>
-
-									<div class="mc-submit">
-										<input type="hidden" value="Admin-Skin-Shop" name="CAMPAIGN" id="mce-CAMPAIGN" form="mc-embedded-subscribe-form">
-										
-										<button form="mc-embedded-subscribe-form" type="submit" name="subscribe" id="mc-embedded-subscribe" class="button"><img src="<?php echo JUIZ_SPS_PLUGIN_ASSETS; ?>img/icon-send.svg" alt="<?php echo esc_attr( __('Subscribe', 'juiz-social-post-sharer') ); ?>" title="<?php echo esc_attr( __('Subscribe', 'juiz-social-post-sharer') ); ?>" width="24" height="24" /></button>
-									</div>
-								</div>
-							</form>
-							<!-- /form -->
-						</div>
-						<!--End mc_embed_signup-->
-
-					</div>
+					<p class="jsps-shop-promo-link">
+						<a href="<?php echo esc_url( jsps_get_settings_url() . '#jsps-extras' ); ?>" class="button jsps-button"><?php esc_html_e( 'Discover the Extras', 'juiz-social-post-sharer' ); ?></a>
+					</p>
 				</div>
 
 				<?php
@@ -319,6 +291,7 @@ function jsps_admin_notice_after_update() {
 		<style type="text/css">
 			.juiz-sps-notice.juiz-sps-notice {
 				padding: 0;
+				background: #FFF;
 				border: 0;
 			}
 
@@ -340,16 +313,18 @@ function jsps_admin_notice_after_update() {
 				align-items: center;
 				padding: 3px 16px;
 				background: #0A2933;
-				color: #618C9A;
+				color: #A9C3CC;
 				font-size: 18px;
 			}
 
-			.jsps-notice-header p {
+			/* Color set on the paragraph: other plugins style the `p` of their pages (dark on dark otherwise). */
+			.juiz-sps-notice .jsps-notice-header p {
 				margin: 0;
 				flex-basis: 100%;
 				padding-right: 180px;
 				text-align: center;
 				font-size: 16px;
+				color: #A9C3CC;
 			}
 
 			.jsps-notice-header img {
@@ -387,7 +362,7 @@ function jsps_admin_notice_after_update() {
 			}
 
 			.jsps-notice-content .jsps-button {
-				padding: 6px 14px;
+				padding: 4px 16px;
 				border: 0 none;
 				font-size: 14px;
 				font-weight: 600;
@@ -435,53 +410,11 @@ function jsps_admin_notice_after_update() {
 				margin-bottom: 24px;
 				font-size: 14px;
 				font-weight: bold;
-				color: #20A0C9;
+				color: #6CB7D0;
 			}
 
-			.jsps-shop-promo-form {
-				position: relative;
-				width: 208px;
-				margin: 16px auto;
-				text-align: left;
-			}
-
-			.jsps-shop-promo-form label {
-				display: block;
-				margin-bottom: 4px;
-				font-weight: bold;
-				color: rgba(255, 255, 255, .75);
-				font-size: 14px;
-			}
-
-			.jsps-shop-promo-form input {
-				width: 100%;
-				padding: 8px 24px 8px 16px;
-				height: 48px;
-				border: 0;
-			}
-
-			.jsps-shop-promo-form .button {
-				display: flex;
-				place-items: center;
-				position: absolute;
-				bottom: 0;
-				right: -24px;
-				width: 48px;
-				height: 48px;
-				background: #20A0C9;
-				border: 0;
-				text-shadow: 0;
-				border-radius: 100px;
-				transition: .275s all;
-			}
-
-			.jsps-shop-promo-form .button:hover {
-				background: #0073AA;
-			}
-
-			.jsps-shop-promo-form .button img {
-				position: relative;
-				left: 4px;
+			.jsps-shop-promo-link.jsps-shop-promo-link {
+				margin: 0 0 16px;
 			}
 
 			@media (min-width: 1620px) {
@@ -500,7 +433,7 @@ function jsps_admin_notice_after_update() {
 			}
 
 			@media (max-width: 790px) {
-				.jsps-notice-header p {
+				.juiz-sps-notice .jsps-notice-header p {
 					display: none;
 				}
 				.jsps-col-promo {

@@ -10,5 +10,5 @@
 		'wp-plugins',
 		'wp-server-side-render'
 	),
-	'version' => 'de6fc621f546d5d6b041'
+	'version' => 'c52bbd8ae91457200dd7'
 );

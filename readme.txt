@@ -3,9 +3,10 @@
 Contributors: CreativeJuiz
 Donate link: https://www.paypal.com/cgi-bin/webscr?cmd=_donations&business=P39NJPCWVXGDY&lc=FR&item_name=Juiz%20Social%20Post%20Sharer%20%2d%20WP%20Plugin&item_number=%23wp%2djsps&currency_code=EUR&bn=PP%2dDonationsBF%3abtn_donate_SM%2egif%3aNonHosted
 Tags: social, buttons, share, sharing, network
-Requires at least: 4.6
+Requires at least: 6.5
+Requires PHP: 7.4
 Tested up to: 7.1
-Stable tag: 2.6.1
+Stable tag: 3.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -36,20 +37,45 @@ Creating a plugin and maintaining it of the years takes time and energy. Any sup
 
 Social networks supported:
 
+* Blogger
+* Bluesky
+* Buffer
 * Diigo
-* Evernote
-* Facebook 
+* Douban
+* Facebook
+* Flipboard
+* Gmail
+* Hacker News
+* Hatena
+* Instapaper
+* Kakao Story
+* LINE
 * LinkedIn
+* LiveJournal
+* Mail.ru
+* Mastodon
+* Menéame
+* Messenger
+* Microsoft Teams
 * Mix
+* Naver
+* Odnoklassniki
 * Pinterest
-* Pocket
+* Plurk
+* Qzone
 * Reddit
+* SMS
+* Snapchat
+* Telegram
+* Threads
 * Tumblr
-* Twitter
-* Viadeo
+* Viber
+* VKontakte
 * Weibo
 * WhatsApp
-* VKontakte
+* Wykop
+* X (Twitter)
+* XING
 * Native [Share API](https://sharebuttons.social/share-api-button.html?utm_source=wp-org&utm_medium=readme&utm_campaign=description) (for mobile devices, mostly, allowing to share with your favorite applications)
 * [Future supported Networks here](https://sharebuttons.social/share-buttons-list.html?utm_source=wp-org&utm_medium=readme&utm_campaign=description)
 
@@ -59,6 +85,7 @@ Other actions supported:
 * Send by Mail (mailto: or multi-recipient lightbox form)
 * Print (buttons are not printed 😜)
 * Add to bookmark
+* Copy the link
 
 Plugin Options:
 
@@ -189,6 +216,21 @@ Find my plugins at <a href="http://profiles.wordpress.org/creativejuiz/">http://
 
 
 == Changelog ==
+
+= 3.0.0 =
+* **Requirements**: WordPress 6.5 and PHP 7.4 at least.
+* **New buttons**: Blogger, Buffer, Douban, Hacker News, Instapaper, Kakao Story, LiveJournal, Mail.ru, Menéame, Naver, Odnoklassniki, Plurk, Qzone, Snapchat, Threads, Viber and SMS. All of them are simple share links: no script, no tracker.
+* **New "Copy link" button**: copies the shared URL, the result is shown on the button and announced to screen readers.
+* **Removed buttons**: Evernote, Pocket and Viadeo (closed services, or share links not working anymore). They disappear from the sites that used them.
+* Custom networks: new `protocols` key for app links (`viber://`…), see the `jsps_register_custom_network` hook.
+* **Extras shop** in the settings: premium skins and modules, bought once, installed and updated by the free Nobs Extras add-on. Nothing is locked in this plugin.
+* Extras shop: after a first purchase, a reminder to pay with the same email (shown masked), so that every extra joins the same key.
+* Every button gets its accessible brand colors as CSS variables (`--jsps-brand-color`, `--jsps-brand-hover-color`, filter `jsps_network_brand_colors`): handy for custom skins.
+* For developers: new `jsps_shared_url` filter (the shared URL of each button, with the post and the placement of the buttons), new `jsps_post_settings_fields` action and `NobsSharingPanel` slot to add fields to the "Sharing buttons" box.
+* Welcome page and update notice rewritten for this version. The "Skin shop, coming soon" newsletter forms are replaced by links to the Extras tab.
+* Fixed: the update notice came back after being dismissed.
+* **New settings page**: a live preview of your buttons, always in sight; the skins drawn with your own networks; your buttons as an ordered list (arrows, drag, remove) with quick additions and a searchable picker of every network; visual placement choices; one Save button with an "unsaved changes" hint; the shortcode of your buttons with a Copy button. "What's new" moves to the Welcome page.
+* Settings: radio buttons and checkboxes aligned with their text and one option per line, bigger light blue buttons, visible focus on the tabs, "Share" button (share menu of the device) instead of "Tweet it", terms of sale in the Extras tab, gold tab for the premium modules.
 
 = 2.6.1 =
 * **Facebook app ID** setting (Settings › Themes & Networks): with it, the Messenger button opens the share dialog on computers too. The `jsps_facebook_app_id` filter still overrides it.
@@ -564,6 +606,9 @@ Find my plugins at <a href="http://profiles.wordpress.org/creativejuiz/">http://
 
 
 == Upgrade Notice ==
+
+= 3.0.0 =
+Major version: requires WordPress 6.5 and PHP 7.4. Evernote, Pocket and Viadeo are removed from your buttons, 17 networks and a "Copy link" button are added, and the new Extras tab offers premium skins and modules. Nothing is locked in the free plugin.
 
 = 2.6.1 =
 Networks order rebuilt (fixed drag & drop, keyboard "Move" buttons, "Group the selection" switch), a Facebook app ID setting for the Messenger button, and better labels and keyboard focus in the settings.

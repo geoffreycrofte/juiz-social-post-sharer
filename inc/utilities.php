@@ -122,10 +122,10 @@ if ( ! function_exists('juiz_sps_remove_old_networks') ) {
 	 * @author Geoffrey Crofte
 	 */
 	function juiz_sps_remove_old_networks( $networks, $clean_removed = false ) {
-		unset( $networks['delicious']   );
-		unset( $networks['digg']        );
-		unset( $networks['stumbleupon'] );
-		unset( $networks['google']      );
+		// Closed services, or share links not working anymore (Evernote, Pocket and Viadeo since 3.0.0).
+		foreach ( array( 'delicious', 'digg', 'stumbleupon', 'google', 'evernote', 'pocket', 'viadeo' ) as $retired ) {
+			unset( $networks[ $retired ] );
+		}
 
 		// Check unvalid network, oftentime the one added by a dev
 		// and removed from the added theme or plugin.
@@ -139,6 +139,65 @@ if ( ! function_exists('juiz_sps_remove_old_networks') ) {
 		}
 
 		return $networks;
+	}
+}
+
+if ( ! function_exists( 'jsps_get_network_brand_colors' ) ) {
+	/**
+	 * Accessible brand colors of a network (4.5:1 on white, as text or behind white text),
+	 * printed on each button as `--jsps-brand-color` and `--jsps-brand-hover-color`, for every network.
+	 * Skins can use them instead of a color list per network (premium skins since 3.0.0 do).
+	 *
+	 * The networks registered with `color` and `hcolor` use those. The older core networks,
+	 * which skins style one by one, get theirs from the list below.
+	 *
+	 * @param  (string) $slug    The network slug.
+	 * @param  (array)  $network The network data.
+	 * @return (array)           array( color, hover color )
+	 *
+	 * @since  3.0.0
+	 */
+	function jsps_get_network_brand_colors( $slug, $network ) {
+		static $colors = null;
+
+		if ( null === $colors ) {
+			$neutral = array( '#333C45', '#2A3139' );
+
+			/**
+			 * Brand colors of the core networks registered without `color` and `hcolor`.
+			 *
+			 * @hook jsps_network_brand_colors
+			 *
+			 * @since  3.0.0 First version
+			 * @param  {array} $colors Network slug => array( color, hover color ). Keep a 4.5:1 contrast on white.
+			 * @return {array} The colors.
+			 */
+			$colors = (array) apply_filters( 'jsps_network_brand_colors', array(
+				'diigo'     => array( '#2D74D4', '#255FAE' ),
+				'facebook'  => array( '#1772E3', '#135DBA' ),
+				'linkedin'  => array( '#0A66C2', '#08549F' ),
+				'mix'       => array( '#B45D18', '#944C14' ),
+				'pinterest' => array( '#E60023', '#BD001D' ),
+				'reddit'    => array( '#D43C00', '#AE3100' ),
+				'twitter'   => array( '#000000', '#3A3A3A' ),
+				'tumblr'    => array( '#001935', '#1F3B5C' ),
+				'vk'        => array( '#4276B2', '#366192' ),
+				'weibo'     => array( '#D52A2C', '#AF2224' ),
+				'whatsapp'  => array( '#128377', '#0F6B62' ),
+				'shareapi'  => array( '#5250B1', '#434291' ),
+				'mail'      => $neutral,
+				'bookmark'  => $neutral,
+				'print'     => $neutral,
+				'copylink'  => $neutral,
+				'default'   => $neutral,
+			) );
+		}
+
+		if ( isset( $network['color'] ) ) {
+			return array( $network['color'], isset( $network['hcolor'] ) ? $network['hcolor'] : $network['color'] );
+		}
+
+		return isset( $colors[ $slug ] ) ? $colors[ $slug ] : $colors['default'];
 	}
 }
 
@@ -650,6 +709,7 @@ function jsps_render_mail_content( $content, $post = null ) {
  	 * @since  2.3.2 First version
 	 */
 	$url = apply_filters( 'juiz_sps_the_shared_permalink_for_mail', ( $post !== null ? get_permalink( $post -> ID ) : get_permalink() ) );
+	$url = jsps_filter_shared_url( $url, 'mail', array( 'post_id' => $post !== null ? (int) $post->ID : (int) get_the_ID(), 'placement' => 'email-form', 'is_shortcode' => false, 'url_to_share' => '' ) );
 
 	return preg_replace(
 		array(
@@ -828,4 +888,74 @@ if ( ! function_exists( 'war_dump' ) ) {
 		var_dump( $content );
 		echo '</pre>';
 	}
+}
+
+/**
+ * Where the buttons being rendered are placed: `top`, `bottom`, `both` (same markup above and below the content),
+ * `job-listing`, `email-form`, or empty for the shortcode, the block and the template function.
+ *
+ * @param  string|null $placement A new placement, or null to read it.
+ * @return string
+ *
+ * @since  3.0.0
+ */
+function jsps_render_placement( $placement = null ) {
+	static $current = '';
+
+	if ( null !== $placement ) {
+		$current = sanitize_key( (string) $placement );
+	}
+
+	return $current;
+}
+
+/**
+ * The URL shared by a button, after modules (like UTM Pro) had their say.
+ *
+ * @param  string $url     The shared URL.
+ * @param  string $network The button slug.
+ * @param  array  $context `post_id`, `placement`, `is_shortcode`, `url_to_share`.
+ * @return string
+ *
+ * @since  3.0.0
+ */
+function jsps_filter_shared_url( $url, $network, $context ) {
+	/**
+	 * The URL shared by a button, with its context: for modules adding parameters to the shared links (UTM…).
+	 * Runs after {@link juiz_sps_the_shared_permalink_for_*}, also for the email form and the mail texts.
+	 *
+	 * @hook jsps_shared_url
+	 *
+	 * @since  3.0.0 First version
+	 * @param  {string} $url                    The shared URL, not encoded yet.
+	 * @param  {string} $network                The button slug (`facebook`, `mail`, `copylink`…).
+	 * @param  {array}  $context                Where the button is.
+	 * @param  {int}    $context.post_id        The shared post, `0` without post.
+	 * @param  {string} $context.placement      `top`, `bottom`, `both`, `shortcode`, `template`, `job-listing` or `email-form`.
+	 * @param  {bool}   $context.is_shortcode   Whether the shortcode or the block prints the buttons.
+	 * @param  {string} $context.url_to_share   `permalink` | `siteurl` | &lt;custom_url&gt; | empty.
+	 * @return {string} The URL to share. Return it raw: it's encoded later.
+	 */
+	$filtered = apply_filters( 'jsps_shared_url', $url, $network, $context );
+
+	return is_string( $filtered ) && '' !== $filtered ? $filtered : $url;
+}
+
+/**
+ * "Share" button of the admin pages, to recommend the plugin: the share menu of the device,
+ * or the link copied when there's none (see admin.js).
+ *
+ * @param  string $classes More classes.
+ * @return string
+ *
+ * @since  3.0.0 Replaces the "Tweet it" link.
+ */
+function jsps_get_share_plugin_button( $classes = '' ) {
+	return '<button type="button" class="juiz_btn_link juiz_share_plugin ' . esc_attr( $classes ) . '"'
+		. ' data-share-title="' . esc_attr( JUIZ_SPS_PLUGIN_NAME ) . '"'
+		. ' data-share-text="' . esc_attr__( 'Nobs • Share Buttons: accessible share buttons for WordPress, without tracker.', 'juiz-social-post-sharer' ) . '"'
+		. ' data-share-url="https://wordpress.org/plugins/juiz-social-post-sharer/"'
+		. ' data-copied="' . esc_attr__( 'Link copied', 'juiz-social-post-sharer' ) . '">'
+		. '<i class="dashicons dashicons-share" aria-hidden="true"></i>&nbsp;<span class="juiz_share_plugin_text">' . esc_html__( 'Share', 'juiz-social-post-sharer' ) . '</span>'
+		. '</button>';
 }

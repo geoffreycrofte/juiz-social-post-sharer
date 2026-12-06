@@ -182,6 +182,7 @@ Version: Styles v6 (Design and CSS by Fandia - http://fandia.w.pw)
 /* UL list */
 .juiz_sps_links .juiz_sps_links_list {
 	flex-wrap: wrap;
+	align-items: center; /* Since 3.0.0: the buttons keep their height next to a taller total count. */
 	margin-left: -4px;
 	margin-right: -4px;
 }
@@ -478,4 +479,9 @@ Version: Styles v6 (Design and CSS by Fandia - http://fandia.w.pw)
 .juiz_sps_links .juiz_sps_item .juiz_sps_button:focus-visible {
 	outline: 2px solid currentColor;
 	outline-offset: -4px;
+}
+
+/* Since 3.0.0: the same total count size on every skin. */
+.juiz_sps_links .juiz_sps_totalcount_item {
+	font-size: 1rem;
 }

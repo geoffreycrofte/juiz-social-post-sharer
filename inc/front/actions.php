@@ -215,7 +215,7 @@ function jsps_ajax_email_friend() {
 	// Prepare the message and title.
 	$opts      = jsps_get_option();
 	$title     = wp_strip_all_tags( jsps_render_mail_content( $opts['juiz_sps_mail_subject'], $post ) );
-	$permalink = get_permalink( $post->ID );
+	$permalink = jsps_filter_shared_url( get_permalink( $post->ID ), 'mail', array( 'post_id' => (int) $post->ID, 'placement' => 'email-form', 'is_shortcode' => false, 'url_to_share' => '' ) );
 	$message   = '' !== $user_msg ? $user_msg . "\n\n" . $permalink : jsps_render_mail_content( $opts['juiz_sps_mail_body'], $post );
 
 	// Tell the recipients who shared it, since the mail comes from the site.

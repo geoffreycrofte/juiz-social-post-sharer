@@ -2,7 +2,7 @@
  * Plugin Name: Nobs • Share Buttons
  * Plugin URI: https://sharebuttons.social
  * Author: Geoffrey Crofte
- * Updated: 2.4.0 - One request for all counters, non-blocking click counting, Share API without inline script.
+ * Updated: 3.0.0 - Copy link button (clipboard, announced result).
  */
 ;
 document.addEventListener("DOMContentLoaded", function(event) {
@@ -275,8 +275,71 @@ document.addEventListener("DOMContentLoaded", function(event) {
             return;
         }
         ( root || document ).querySelectorAll('.juiz_sps_link_shareapi [data-share-title]').forEach(function(btn) {
-            btn.closest('.juiz_sps_link_shareapi').removeAttribute('style');
+            // Since 3.0.0: only the display, the item style also holds the brand colors.
+            btn.closest('.juiz_sps_link_shareapi').style.removeProperty('display');
         });
+    };
+
+    /**
+     * Copy link button: copies the shared URL, the result is shown on the button and announced (role="status").
+     * @since 3.0.0
+     */
+    let nobs_live_region = null;
+
+    const nobs_announce = function( message ) {
+        if ( ! nobs_live_region ) {
+            nobs_live_region = document.createElement('div');
+            nobs_live_region.setAttribute('role', 'status');
+            nobs_live_region.className = 'jsps-live-region';
+            // Visually hidden (CSSOM, CSP friendly).
+            nobs_live_region.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;';
+            document.body.appendChild( nobs_live_region );
+        }
+        // Emptied first, so the same message is announced again.
+        nobs_live_region.textContent = '';
+        window.setTimeout(function() { nobs_live_region.textContent = message; }, 50);
+    };
+
+    const nobs_copy_fallback = function( text ) {
+        let field = document.createElement('textarea');
+        let copied = false;
+        field.value = text;
+        field.setAttribute('readonly', '');
+        field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+        document.body.appendChild( field );
+        field.select();
+        try { copied = document.execCommand('copy'); } catch ( err ) { copied = false; }
+        document.body.removeChild( field );
+        return copied;
+    };
+
+    const nobs_copy_link = function( btn ) {
+        let url  = btn.getAttribute('data-copy-url') || document.location.href;
+        let name = btn.querySelector('.juiz_sps_network_name');
+
+        const done = function( copied ) {
+            let message = btn.getAttribute( copied ? 'data-copied' : 'data-copy-failed' ) || '';
+            nobs_announce( message );
+            btn.classList.toggle( 'jsps-copied', copied );
+
+            if ( name && message ) {
+                if ( ! name.hasAttribute('data-nobs-name') ) {
+                    name.setAttribute( 'data-nobs-name', name.textContent );
+                }
+                name.textContent = message;
+                window.clearTimeout( btn.nobsCopyTimer );
+                btn.nobsCopyTimer = window.setTimeout(function() {
+                    name.textContent = name.getAttribute('data-nobs-name');
+                    btn.classList.remove('jsps-copied');
+                }, 3000);
+            }
+        };
+
+        if ( navigator.clipboard && window.isSecureContext ) {
+            navigator.clipboard.writeText( url ).then(function() { done( true ); }, function() { done( nobs_copy_fallback( url ) ); });
+        } else {
+            done( nobs_copy_fallback( url ) );
+        }
     };
 
     // Pinterest "pick an image" script, when the post has no featured image (or forced in settings).
@@ -325,6 +388,8 @@ document.addEventListener("DOMContentLoaded", function(event) {
             action = function() { if ( window.print ) { window.print(); } };
         } else if ( network === 'shareapi' ) {
             action = function() { nobs_share_api( btn ); };
+        } else if ( network === 'copylink' ) {
+            action = function() { nobs_copy_link( btn ); };
         } else if ( network === 'pinterest' && btn.hasAttribute('data-nobs-pinmarklet') && typeof jsps !== 'undefined' && jsps.pinmarkletSrc ) {
             action = function() { nobs_pinmarklet(); };
         }

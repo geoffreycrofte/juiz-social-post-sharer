@@ -92,7 +92,9 @@ function nobs_include_buttons_at_start() {
 
 	$need_counters = $juiz_sps_options['juiz_sps_counter'] ? 1 : 0;
 
+	jsps_render_placement( 'job-listing' );
 	$jsps_links = get_juiz_sps( array(), $need_counters );
+	jsps_render_placement( '' );
 
 	/**
 	 * Allows you to do something before the concatenation with the post content. 
@@ -148,7 +150,9 @@ function nobs_include_buttons_at_end() {
 
 	$need_counters = $juiz_sps_options['juiz_sps_counter'] ? 1 : 0;
 
+	jsps_render_placement( 'job-listing' );
 	$jsps_links = get_juiz_sps( array(), $need_counters );
+	jsps_render_placement( '' );
 
 	/**
 	 * Allows you to do something before the concatenation with the post content. 

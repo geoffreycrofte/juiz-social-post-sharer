@@ -107,10 +107,10 @@ if ( ! function_exists( 'juiz_sps_welcome_page' ) ) {
 							</svg>
 						</p>
 
-						<p class="jsps-h2" role="heading" aria-level="2"><?php esc_html_e('Responsive Skins' , 'juiz-social-post-sharer') ?></p>
+						<p class="jsps-h2" role="heading" aria-level="2"><?php esc_html_e( '17 New Buttons', 'juiz-social-post-sharer' ); ?></p>
 
 						<p>
-							<?php printf( esc_html__( 'The list of default skins proposed is growing up and the existing ones have being rebuilt with the %sfresh new brand colors%s.', 'juiz-social-post-sharer' ), '<strong>', '</strong>' ); ?>
+							<?php printf( esc_html__( 'Threads, Snapchat, Hacker News, Buffer, Viber, SMS and 11 more, to activate in the %1$sThemes & Networks%2$s tab. Simple share links: %3$sno script, no tracker%4$s.', 'juiz-social-post-sharer' ), '<a href="' . esc_url( jsps_get_settings_url() ) . '">', '</a>', '<strong>', '</strong>' ); ?>
 						</p>
 					</div>
 					<div class="jsps-col">
@@ -134,10 +134,10 @@ if ( ! function_exists( 'juiz_sps_welcome_page' ) ) {
 							</svg>
 						</p>
 
-						<p class="jsps-h2" role="heading" aria-level="2"><?php esc_html_e('Drag &amp; Drop Buttons' , 'juiz-social-post-sharer') ?></p>
+						<p class="jsps-h2" role="heading" aria-level="2"><?php esc_html_e( 'Copy Link Button', 'juiz-social-post-sharer' ); ?></p>
 
 						<p>
-							<?php printf( esc_html__( 'You can now re-order your buttons by simply drag and drop those in the %ssettings page%s. %sClick on it to activate, drag to order%s!', 'juiz-social-post-sharer'), '<a href="' . jsps_get_settings_url() . '">', '</a>', '<strong>', '</strong>' ); ?>
+							<?php printf( esc_html__( 'A new button copies the address of the post, for any app. The result is shown on the button and %1$sannounced to screen readers%2$s.', 'juiz-social-post-sharer' ), '<strong>', '</strong>' ); ?>
 						</p>
 					</div>
 					<div class="jsps-col">
@@ -156,10 +156,10 @@ if ( ! function_exists( 'juiz_sps_welcome_page' ) ) {
 							</svg>
 						</p>
 
-						<p class="jsps-h2" role="heading" aria-level="2"><?php esc_html_e('Performant' , 'juiz-social-post-sharer') ?></p>
+						<p class="jsps-h2" role="heading" aria-level="2"><?php esc_html_e( 'Accessible Colors', 'juiz-social-post-sharer' ); ?></p>
 
 						<p>
-							<?php printf( esc_html__( '%sNobs%s get rid of all those JavaScript loading and making your page slow. It helps %simprove accessibility and SEO%s.', 'juiz-social-post-sharer'), '<strong>', '</strong>', '<strong>', '</strong>' ); ?>
+							<?php printf( esc_html__( 'Every button carries its brand colors, checked for a %1$s4.5:1 contrast%2$s, as CSS variables: handy to build your own skin.', 'juiz-social-post-sharer' ), '<strong>', '</strong>' ); ?>
 						</p>
 					</div>
 
@@ -175,10 +175,10 @@ if ( ! function_exists( 'juiz_sps_welcome_page' ) ) {
 							</svg>
 						</p>
 
-						<p class="jsps-h2" role="heading" aria-level="2"><?php esc_html_e('New Contact Modal' , 'juiz-social-post-sharer') ?></p>
+						<p class="jsps-h2" role="heading" aria-level="2"><?php esc_html_e( 'Retired Buttons', 'juiz-social-post-sharer' ); ?></p>
 
 						<p>
-							<?php printf( esc_html__( 'When users want to share the blog post via email, they get a new pop-in that give the ability %sto share to multiple friends!%s', 'juiz-social-post-sharer'), '<strong>', '</strong>' ); ?>
+							<?php printf( esc_html__( 'Evernote, Pocket and Viadeo are gone: services closed or share links broken. %1$sThey were removed from your settings%2$s, nothing to do.', 'juiz-social-post-sharer' ), '<strong>', '</strong>' ); ?>
 						</p>
 					</div>
 					<div class="jsps-col">
@@ -238,10 +238,10 @@ if ( ! function_exists( 'juiz_sps_welcome_page' ) ) {
 
 						</p>
 
-						<p class="jsps-h2" role="heading" aria-level="2"><?php esc_html_e('Rebuilt Documentation' , 'juiz-social-post-sharer') ?></p>
+						<p class="jsps-h2" role="heading" aria-level="2"><?php esc_html_e( 'For Developers', 'juiz-social-post-sharer' ); ?></p>
 
 						<p>
-							<?php printf( esc_html__( 'The whole %sdocumentation%s has been rebuilt to better meet the developers expectations. %sFresh tutorials are here to help!%s', 'juiz-social-post-sharer'), '<a href="' . jsps_get_public_website( 'doc/', array('source' => 'wp-plugin', 'medium' => 'content', 'campaign' => 'welcome' ) ) . '">', '</a>', '<strong>', '</strong>' ); ?>
+							<?php printf( esc_html__( 'App links for custom networks (%1$sviber://%2$s…), a filter for the brand colors, and more in the %3$sdocumentation%4$s.', 'juiz-social-post-sharer' ), '<code>', '</code>', '<a href="' . jsps_get_public_website( 'doc/', array( 'source' => 'wp-plugin', 'medium' => 'content', 'campaign' => 'welcome' ) ) . '">', '</a>' ); ?>
 						</p>
 					</div>
 					<div class="jsps-col">
@@ -286,44 +286,7 @@ if ( ! function_exists( 'juiz_sps_welcome_page' ) ) {
 				if ( apply_filters( 'jsps_admin_show_promotion', true ) ) {
 				?>
 				
-				<div id="jsps-shop-promotion" class="jsps-shop-promotion">
-					<p class="jsps-shop-promo-text">
-						<span class="jsps-promo-big-text">
-							<?php _e( 'New Skin Shop', 'juiz-social-post-sharer'); ?>
-						</span>
-						<span class="jsps-promo-text">
-							<?php _e( 'Free &amp; Premium Button Skins', 'juiz-social-post-sharer' ); ?>
-						</span>
-					</p>
-					<div class="jsps-shop-promo-form">
-						<!-- Begin Mailchimp Signup Form -->
-						<div id="mc_embed_signup">
-							<form action="https://gmail.us10.list-manage.com/subscribe/post?u=5339b8dfa2b000a82251effc3&amp;id=c9c0f762f1" method="post" id="mc-embedded-subscribe-form" name="mc-embedded-subscribe-form" class="validate" target="_blank" novalidate>
-								<div id="mc_embed_signup_scroll">
-									<div class="mc-field-group">
-										<label for="mce-EMAIL" form="mc-embedded-subscribe-form">
-											<?php _e( 'Soon! Be the first to know', 'juiz-social-post-sharer' ); ?>
-											<span><?php _e( 'Email Address', 'juiz-social-post-sharer' ); ?></span>
-										</label>
-										<input type="email" value="" name="EMAIL" class="required email" id="mce-EMAIL" form="mc-embedded-subscribe-form">
-									</div>
-
-									<!-- real people should not fill this in and expect good things - do not remove this or risk form bot signups-->
-									<div style="position: absolute; left: -5000px;" aria-hidden="true"><input type="text" name="b_5339b8dfa2b000a82251effc3_c9c0f762f1" tabindex="-1" value=""></div>
-
-									<div class="mc-submit">
-										<input type="hidden" value="Admin-Skin-Shop" name="CAMPAIGN" id="mce-CAMPAIGN" form="mc-embedded-subscribe-form">
-										
-										<button form="mc-embedded-subscribe-form" type="submit" name="subscribe" id="mc-embedded-subscribe" class="button"><img src="<?php echo JUIZ_SPS_PLUGIN_ASSETS; ?>img/icon-send.svg" alt="<?php echo esc_attr( __('Subscribe', 'juiz-social-post-sharer') ); ?>" title="<?php echo esc_attr( __('Subscribe', 'juiz-social-post-sharer') ); ?>" width="24" height="24" /></button>
-									</div>
-								</div>
-							</form>
-							<!-- /form -->
-						</div>
-						<!--End mc_embed_signup-->
-
-					</div>
-				</div>
+				<?php echo jsps_get_extras_promo_markup(); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the function. ?>
 
 				<?php
 				}
@@ -388,7 +351,7 @@ if ( ! function_exists( 'juiz_sps_welcome_page' ) ) {
 						</p>
 
 						<div class="juiz_btns_set">
-							<a class="juiz_btn_link juiz_twitter juiz_full_width" target="_blank" href="https://twitter.com/intent/tweet?source=webclient&amp;hastags=WordPress,Plugin&amp;text=Juiz%20Social%20Post%20Sharer%20is%20an%20awesome%20WordPress%20plugin%20to%20share%20content!%20Try%20it!&amp;url=http://wordpress.org/extend/plugins/juiz-social-post-sharer/&amp;related=geoffrey_crofte&amp;via=geoffrey_crofte"><i class="dashicons dashicons-twitter" aria-hidden="true"></i>&nbsp;<?php _e( 'Tweet it', 'juiz-social-post-sharer' ); ?></a>
+							<?php echo jsps_get_share_plugin_button( 'juiz_full_width' ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in the function. ?>
 
 							<a class="juiz_btn_link juiz_rate juiz_full_width" target="_blank" href="https://wordpress.org/support/plugin/juiz-social-post-sharer/reviews/?rate=5#new-post"><i class="dashicons dashicons-star-filled" aria-hidden="true"></i>&nbsp;<?php _e( 'Rate it', 'juiz-social-post-sharer' ); ?></a>
 

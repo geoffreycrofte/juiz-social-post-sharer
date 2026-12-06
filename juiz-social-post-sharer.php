@@ -3,9 +3,11 @@
 	Plugin URI: http://wordpress.org/extend/plugins/juiz-social-post-sharer/
 	Description: Add buttons after (or before, or both) your posts to allow visitors share your content (includes no JavaScript mode). You can also use <code>juiz_sps($array)</code> template function or <code>[juiz_sps]</code> shortcode. For more informations see the setting page located in <strong>Settings</strong> submenu.
 	Author: Geoffrey Crofte
-	Version: 2.6.1
+	Version: 3.0.0
 	Author URI: https://geoffrey.crofte.fr/en
 	License: GPLv2 or later
+	Requires at least: 6.5
+	Requires PHP: 7.4
 	Text Domain: juiz-social-post-sharer
 
 
@@ -32,7 +34,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'JUIZ_SPS_PLUGIN_NAME',	  'Nobs • Share Buttons' );
-define( 'JUIZ_SPS_VERSION',		  '2.6.1' );
+define( 'JUIZ_SPS_VERSION',		  '3.0.0' );
 define( 'JUIZ_SPS_FILE',		  __FILE__ );
 define( 'JUIZ_SPS_DIRNAME',		  basename( dirname( __FILE__ ) ) );
 define( 'JUIZ_SPS_PLUGIN_URL',	  plugin_dir_url( __FILE__ ));
@@ -55,6 +57,7 @@ include_once( 'inc/post-settings.php'                 );
 if ( is_admin() || ( defined( 'DOING_AJAX' ) && ! DOING_AJAX ) ) {
 	include_once( 'inc/admin/register-settings.php' );
 	include_once( 'inc/admin/settings.php'          );
+	include_once( 'inc/admin/settings-ui.php'       ); // Since 3.0.0: preview, networks list and picker.
 	include_once( 'inc/admin/upgrade-notice.php'    );
 	include_once( 'inc/admin/metaboxes.php'         );
 	include_once( 'inc/admin/enqueues.php'          );
@@ -63,9 +66,8 @@ if ( is_admin() || ( defined( 'DOING_AJAX' ) && ! DOING_AJAX ) ) {
 }
 
 if ( is_admin() ) {
-	// Only used by the admin Skin Shop (since 2.5.0, not loaded on the front anymore).
-	include_once( 'class/nobs-license-manager-client.php' );
 	include_once( 'inc/admin/actions.php' );
+	include_once( 'inc/admin/skin-shop.php' ); // Since 3.0.0: Extras shop (store API v2).
 }
 
 include_once( 'inc/front/actions.php' );

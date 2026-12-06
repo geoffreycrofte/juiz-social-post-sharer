@@ -60,6 +60,7 @@ function jsps_get_custom_networks( $custom_networks = array() ) {
  	 * @param  {string} custnw.slug.title    The value of the title attribute of the button.
  	 * @param  {string} custnw.slug.color    The main color value of the button.
  	 * @param  {string} custnw.slug.hcolor   The :hover color value of the button.
+ 	 * @param  {array}  custnw.slug.protocols  Since 3.0.0, the non-web protocols your `api_url` uses (app links like `viber`), allowed for this button only. `javascript`, `data` and `vbscript` are always refused.
  	 *
  	 * @return {array}                      The list of Custom Network.
 	 */
